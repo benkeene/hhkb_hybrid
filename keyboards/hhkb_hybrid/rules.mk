@@ -53,3 +53,11 @@ HHKB_MEM_READ ?= no
 ifeq ($(strip $(HHKB_MEM_READ)), yes)
     OPT_DEFS += -DHHKB_MEM_READ
 endif
+
+# Read-only key sensor readout over Raw HID (the last ADC reading and the
+# actuation point of each key) for tools/read_sensors.py. Enabled by default.
+# Disable with: ./tools/build.sh <keymap> -e HHKB_SENSOR_READ=no
+HHKB_SENSOR_READ ?= yes
+ifeq ($(strip $(HHKB_SENSOR_READ)), yes)
+    OPT_DEFS += -DHHKB_SENSOR_READ
+endif

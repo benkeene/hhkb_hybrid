@@ -11,3 +11,6 @@
 /* 2 bytes of keyboard settings for the VIA "HHKB" menu (layout in hhkb_hybrid.c,
    docs/via.md). Changing the size moves the EEPROM layout. */
 #define VIA_EEPROM_CUSTOM_CONFIG_SIZE 2
+
+/* Caps Word: pressing both Shift keys turns it on. */
+#define BOTH_SHIFTS_TURNS_ON_CAPS_WORD

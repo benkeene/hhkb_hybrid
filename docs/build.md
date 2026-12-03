@@ -32,6 +32,7 @@ Next: convert to an HFB and flash (see docs/quickstart.md):
 | `-e HHKB_LOW_POWER=no` | 電池駆動時の省電力動作（4 MHz 動作、走査の間引き、USB と ADC の停止。[usage.md](usage.md#電池駆動時の省電力動作)）をビルドから外す。省電力動作で問題が出たときに、省電力動作の無い動作と比べるためのもの |
 | `-e HHKB_DIAG_TEST=yes` | フェイルセーフの試験用。Ctrl+Alt+Shift+F11 でメインループを止め（ウォッチドッグのリセット）、Ctrl+Alt+Shift+F12 で HardFault を起こす（[troubleshooting.md](troubleshooting.md#反応しなくなった原因を調べる診断記録)）。普段使いのファームには付けない |
 | `-e HHKB_MEM_READ=yes` | 開発用。Raw HID の読み取り専用コマンド（`AA AA C1`）を追加し、`python3 tools/read_mem.py <eeprom\|bootloader\|option-bytes> local/<ファイル>` でデータ EEPROM、PFU のブートローダー、オプションバイトを読み出せるようにする。キーボードには何も書き込まない。読み出したファイルには個体ごとの校正値、Bluetooth の接続先の記録、PFU 製のプログラムが含まれるので、`local/` に置き、コミットや配布をしない。このビルドの `check_eeprom_refs.py` には `--mem-read` を付ける（読み出しの基点 `0x08080000` を許可する） |
+| `-e HHKB_SENSOR_READ=no` | キーのセンサー値の読み出し（Raw HID の読み取り専用コマンド `AA AA C2`、`tools/read_sensors.py`。[usage.md](usage.md#キーのセンサー値を見る)）をビルドから外す |
 
 ## 成果物
 
@@ -80,10 +81,10 @@ python3 tools/qmk_to_hfb.py qmk_firmware/.build/hhkb_hybrid_via.bin local/HHKB80
 
   | ビルド | `.bin` の sha256 |
   |---|---|
-  | `./tools/build.sh via` | `f015c9e78eda16041052c3ddb8ecaf7de0ae2b692fac7f43287f7aa9c8f2da9a` |
-  | `./tools/build.sh default` | `341910d153ca813a6a14e2d7112be81ca9044afc310422970146e4ddec41cd72` |
-  | `./tools/build.sh via -e HHKB_LOW_POWER=no` | `f7a57da03b193e741c3f1097bc4fb0cf536c04a303d83cb436f3a4357cfd3569` |
-  | `./tools/build.sh default -e HHKB_LOW_POWER=no` | `36604adc34516a942a44e2b17e12e4af6c622da873313d8e3c68fd2b20ba1aac` |
+  | `./tools/build.sh via` | `b867beb11fe08605ee7721d334fad45c20f6ae1f92a60e6fedf1457b24fdc2c4` |
+  | `./tools/build.sh default` | `68ff8e190d1aa1593d2984c67f2f50e2f62433525e480e0316a88137c8dc6d57` |
+  | `./tools/build.sh via -e HHKB_LOW_POWER=no` | `da0368dd5b5c4cdbb26497f958d2fd575dbc471cc0e2fd2ddde67cf0b661ab20` |
+  | `./tools/build.sh default -e HHKB_LOW_POWER=no` | `f113e9d780b94adc6532a535cccf2d4de5fe210272b8ae04ffb8cae746cb0945` |
 
 ## EEPROM 参照の検査
 

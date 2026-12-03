@@ -9,6 +9,10 @@
 #define RELEASE_HYSTERESIS 50
 
 uint16_t actuation_point[MATRIX_COLS][MATRIX_ROWS] = {0};
+#ifdef HHKB_SENSOR_READ
+/* Last ADC reading of each key, for the read-only sensor readout (hhkb_hybrid.c, C2). */
+uint16_t hhkb_adc_last[MATRIX_COLS][MATRIX_ROWS] = {0};
+#endif
 
 #ifdef HHKB_LOW_POWER
 #    include "power.h"
@@ -113,6 +117,9 @@ bool matrix_scan_custom(matrix_row_t current_matrix[]) {
             settle_us(2);
 
             uint16_t val       = adc_read_ch1();
+#ifdef HHKB_SENSOR_READ
+            hhkb_adc_last[col][row] = val;
+#endif
             bool     pressed   = current_matrix[row] & (1 << col);
             uint16_t threshold = actuation_point[col][row] - (pressed ? RELEASE_HYSTERESIS : 0);
 

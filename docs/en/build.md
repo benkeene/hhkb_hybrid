@@ -34,6 +34,7 @@ Next: convert to an HFB and flash (see docs/quickstart.md):
 | `-e HHKB_LOW_POWER=no` | Remove the low-power operation on battery power (4 MHz operation, thinned-out scanning, stopping USB and the ADC. [usage.md](usage.md#low-power-operation-on-battery-power)) from the build. This is for comparing against operation without the power-saving operation when a problem appears with the power-saving operation |
 | `-e HHKB_DIAG_TEST=yes` | For testing the fail-safe. Ctrl+Alt+Shift+F11 stops the main loop (watchdog reset), and Ctrl+Alt+Shift+F12 triggers a HardFault ([troubleshooting.md](troubleshooting.md#finding-out-why-the-keyboard-stopped-responding-diagnostic-record)). Do not add it to firmware for everyday use |
 | `-e HHKB_MEM_READ=yes` | For development. Adds a read-only Raw HID command (`AA AA C1`) so that `python3 tools/read_mem.py <eeprom\|bootloader\|option-bytes> local/<file>` can read out the data EEPROM, the PFU bootloader and the option bytes. Nothing is written to the keyboard. The files contain this unit's calibration values, the Bluetooth connection records and a PFU-made program, so keep them in `local/` and do not commit or distribute them. Run `check_eeprom_refs.py` with `--mem-read` for this build (it allows the base of the read, `0x08080000`) |
+| `-e HHKB_SENSOR_READ=no` | Remove the key sensor readout (the read-only Raw HID command `AA AA C2`, `tools/read_sensors.py`; [usage.md](usage.md#looking-at-the-key-sensor-values)) from the build |
 
 ## Artifacts
 
@@ -82,10 +83,10 @@ python3 tools/qmk_to_hfb.py qmk_firmware/.build/hhkb_hybrid_via.bin local/HHKB80
 
   | Build | sha256 of the `.bin` |
   |---|---|
-  | `./tools/build.sh via` | `f015c9e78eda16041052c3ddb8ecaf7de0ae2b692fac7f43287f7aa9c8f2da9a` |
-  | `./tools/build.sh default` | `341910d153ca813a6a14e2d7112be81ca9044afc310422970146e4ddec41cd72` |
-  | `./tools/build.sh via -e HHKB_LOW_POWER=no` | `f7a57da03b193e741c3f1097bc4fb0cf536c04a303d83cb436f3a4357cfd3569` |
-  | `./tools/build.sh default -e HHKB_LOW_POWER=no` | `36604adc34516a942a44e2b17e12e4af6c622da873313d8e3c68fd2b20ba1aac` |
+  | `./tools/build.sh via` | `b867beb11fe08605ee7721d334fad45c20f6ae1f92a60e6fedf1457b24fdc2c4` |
+  | `./tools/build.sh default` | `68ff8e190d1aa1593d2984c67f2f50e2f62433525e480e0316a88137c8dc6d57` |
+  | `./tools/build.sh via -e HHKB_LOW_POWER=no` | `da0368dd5b5c4cdbb26497f958d2fd575dbc471cc0e2fd2ddde67cf0b661ab20` |
+  | `./tools/build.sh default -e HHKB_LOW_POWER=no` | `f113e9d780b94adc6532a535cccf2d4de5fe210272b8ae04ffb8cae746cb0945` |
 
 ## Checking EEPROM references
 

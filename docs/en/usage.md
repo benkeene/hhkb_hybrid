@@ -76,6 +76,28 @@ If this behavior causes problems (missed or wrong key input, Bluetooth disconnec
 
 **How to compare battery life** (a method that needs no ammeter): record the date and time you put in new batteries, and compare the number of days until the level shown on the Bluetooth host (the battery indicator of the OS or similar) drops from 100 % to 15 %, or until you can no longer type. When comparing, keep the battery brand, the DIP switches, the number of connected devices and the hours of use per day the same. If you have the same record for the stock firmware, you can compare against it.
 
+## Mouse keys, NKRO and Caps Word
+
+| Feature | How to use | Limits |
+|---|---|---|
+| Mouse keys | Assign mouse movement, buttons and the wheel to keys (the Mouse keys in VIA; not in the initial layout) | Works **only on USB output**. The stock nRF firmware has no Bluetooth mouse report |
+| NKRO (n-key rollover) | Off by default (up to 6 keys). Assign `NK_TOGG` (NKRO toggle) in VIA to switch it. The setting is saved in the EEPROM | All keys only on USB output. On Bluetooth output the first 6 of the keys held are sent |
+| Caps Word | VIA-enabled build only. Pressing the left and right Shift together turns it on (you can also assign `QK_CAPS_WORD_TOGGLE` to a key). Only the next word is capitalized, and it ends by itself at a space and the like | — |
+
+## Looking at the key sensor values
+
+The keys are read as capacitance with the ADC. `tools/read_sensors.py` shows the last reading and the actuation point (the value above which a key counts as pressed) of every key, laid out like the keyboard. Nothing is written to the keyboard (it cannot be used with firmware built with `-e HHKB_SENSOR_READ=no`).
+
+```sh
+python3 tools/read_sensors.py            # show once
+python3 tools/read_sensors.py --watch    # keep refreshing until Ctrl-C
+python3 tools/read_sensors.py --csv      # one line per key
+```
+
+- Each cell is `key: reading/actuation point`. A key whose reading is above its actuation point is marked with `*`.
+- A released key reads a few hundred, and a fully pressed key goes well above the actuation point. A key that reads high while released, or does not rise when pressed, is a clue that the key is not well.
+- An open VIA page competes for the answers, so close it before running this.
+
 ## LED
 
 | Indication | Meaning |

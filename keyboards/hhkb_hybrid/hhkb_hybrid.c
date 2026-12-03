@@ -104,7 +104,22 @@ static uint8_t bt_keyboard_leds(void) {
 static void bt_send_keyboard(report_keyboard_t *report) {
     nrf_spi_send_keyboard(report);
 }
-static void bt_send_nkro(report_nkro_t *report) {}
+/* The stock nRF firmware has only the 6-key report: send the first six keys of
+   an NKRO report in that form, so typing over Bluetooth works with NKRO on. */
+static void bt_send_nkro(report_nkro_t *report) {
+#ifdef NKRO_ENABLE
+    report_keyboard_t boot = {.mods = report->mods};
+    uint8_t           n    = 0;
+    for (uint8_t i = 0; i < NKRO_REPORT_BITS && n < KEYBOARD_REPORT_KEYS; i++) {
+        for (uint8_t b = 0; b < 8 && n < KEYBOARD_REPORT_KEYS; b++) {
+            if (report->bits[i] & (1 << b)) {
+                boot.keys[n++] = i * 8 + b;
+            }
+        }
+    }
+    nrf_spi_send_keyboard(&boot);
+#endif
+}
 static void bt_send_mouse(report_mouse_t *report) {}
 /* Consumer usages in the stock nRF BLE report map (0x31864): reports 2..5, one bit each. */
 static const uint16_t bt_consumer_usages[4][8] = {
@@ -1126,6 +1141,35 @@ static void mem_read(const uint8_t *data, uint8_t *response) {
 }
 #endif
 
+#ifdef HHKB_SENSOR_READ
+/* AA AA C2 <kind> 00 <first key>: read the key sensors (tools/read_sensors.py).
+   kind 0: the last ADC reading of each key, kind 1: its actuation point.
+   Keys are numbered col * MATRIX_ROWS + row. Answer: 55 55 C2 00 <count>
+   <first key> then <count> u16 values, little endian (count 0 past the last
+   key); status 01 for an unknown kind. Read only. */
+#define FWUP_SENSOR_READ 0xC2
+#define SENSOR_CHUNK     12
+extern uint16_t hhkb_adc_last[MATRIX_COLS][MATRIX_ROWS];
+
+static void sensor_read(const uint8_t *data, uint8_t *response) {
+    if (data[3] > 1) {
+        return; /* status stays 01 */
+    }
+    const uint16_t *table = data[3] ? &actuation_point[0][0] : &hhkb_adc_last[0][0];
+    uint8_t         first = data[5];
+    uint8_t         count = 0;
+    while (count < SENSOR_CHUNK && first + count < MATRIX_COLS * MATRIX_ROWS) {
+        uint16_t v                = table[first + count];
+        response[6 + count * 2]   = v & 0xFF;
+        response[7 + count * 2]   = v >> 8;
+        count++;
+    }
+    response[3] = 0x00;
+    response[4] = count;
+    response[5] = first;
+}
+#endif
+
 static bool fwup_command(uint8_t *data, uint8_t length) {
     if (length < 5 || data[0] != FWUP_REQ_MAGIC || data[1] != FWUP_REQ_MAGIC) {
         return false;
@@ -1139,6 +1183,13 @@ static bool fwup_command(uint8_t *data, uint8_t length) {
 #ifdef HHKB_MEM_READ
     if (data[2] == FWUP_MEM_READ && data[4] == 0 && length >= 7) {
         mem_read(data, response);
+        raw_hid_send(response, sizeof(response));
+        return true;
+    }
+#endif
+#ifdef HHKB_SENSOR_READ
+    if (data[2] == FWUP_SENSOR_READ && data[4] == 0 && length >= 6) {
+        sensor_read(data, response);
         raw_hid_send(response, sizeof(response));
         return true;
     }

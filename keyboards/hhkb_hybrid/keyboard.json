@@ -13,10 +13,10 @@
     "features": {
         "bootmagic": true,
         "extrakey": true,
-        "mousekey": false,
+        "mousekey": true,
         "console": false,
         "command": false,
-        "nkro": false,
+        "nkro": true,
         "raw": true
     },
     "bootmagic": {
