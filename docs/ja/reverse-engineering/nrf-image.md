@@ -1,5 +1,7 @@
 # HHKB Hybrid 内蔵 nRF ファームウェアイメージ解析
 
+> [English](../../reverse-engineering/nrf-image.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
+
 この文書は、HHKB Professional HYBRID 英語配列の純正FW `HHKB800_FW_A048.hfb` の後半部分に含まれる Bluetooth (nRF) 用ファームウェアイメージを解析した記録である。
 
 ## 結論

@@ -1,5 +1,7 @@
 # 純正 FW の電源管理 (電源ボタン・スリープ) 解析
 
+> [English](../../reverse-engineering/power-management.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
+
 - 作成: 2026-09-13 (静的解析)
 - 対象: 純正 A0.48 STM32 アプリ (`hhkb_stock_128k.bin` 0x08010000〜)。静的解析のみ
 - 中間生成物: `build/b4/power/` (Git 管理外)

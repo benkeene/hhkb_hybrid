@@ -1,5 +1,7 @@
 # HHKB Professional HYBRID DFU Recovery Procedure
 
+> [English](../recovery.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
+
 この文書は、HHKB Professional HYBRID 英語配列個体で、改造FW書き込み後に通常のUSB HID経由で認識できなくなった状態から、STM32 DFUを使って純正A048相当へ復旧した手順をまとめたもの。
 
 ## DFU を使う前に（必ず確認）

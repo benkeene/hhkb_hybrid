@@ -1,5 +1,7 @@
 # HFB 形式と HID 更新プロトコル
 
+> [English](../../reverse-engineering/implementation.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
+
 純正の更新ファイル `.hfb` の構造と、それを書き込む HID 更新プロトコル（E0/E1/E2/E3）の解析。実装は `tools/qmk_to_hfb.py`（変換）と `tools/flash.py`（書き込み）にある。書き込み手順の利用者向け説明は [../flashing.md](../flashing.md)、起動判定は [../hardware.md](../hardware.md) を参照。
 
 ## HFB コンテナ形式
@@ -12,7 +14,7 @@
 ```
 
 - `tools/qmk_to_hfb.py` は純正 HFB をテンプレートに読み込み、**STM32 アプリ領域だけ**を QMK バイナリ（64 KiB 以内、末尾 `0xFF` 埋め）に差し替え、2 つの CRC を再計算する。
-- `[0x10004:]`（nRF ファーム + フッタ）とコンテナ形式は純正のまま残す。QMK 化されるのは STM32 アプリ側だけで、Bluetooth 側は純正 nRF ファームをそのまま使う（[../../README.md](../../README.md) の「Bluetooth は純正 nRF ファームを流用しています」を参照）。
+- `[0x10004:]`（nRF ファーム + フッタ）とコンテナ形式は純正のまま残す。QMK 化されるのは STM32 アプリ側だけで、Bluetooth 側は純正 nRF ファームをそのまま使う（[../README.md](../README.md) の「Bluetooth は純正 nRF ファームを流用しています」を参照）。
 
 ### 2 つの CRC
 

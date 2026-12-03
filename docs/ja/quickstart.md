@@ -1,5 +1,7 @@
 # クイックスタート（ビルドから書き込みまで）
 
+> [English](../quickstart.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
+
 初めて書き込む人向けの全体の流れです。各手順の詳細はリンク先を参照してください。
 
 > ⚠️ 非公式の改造です。**書き込むキーボード 1 台だけを USB 接続**し、手順を理解したうえで行ってください。分解（DFU）が必要になることは通常ありません。
@@ -23,7 +25,7 @@ HHKB Professional HYBRID の英語配列（USB ID `04fe:0021`）だけが対象�
 
 ```sh
 ./tools/build.sh          # default：VIA 非対応（キー配置はファームに固定）
-./tools/build.sh via      # via：VIA でキー配置や設定を変更できる版（docs/via.md）
+./tools/build.sh via      # via：VIA でキー配置や設定を変更できる版（docs/ja/via.md）
 ```
 
 - 成果物は `qmk_firmware/.build/hhkb_hybrid_<keymap>.bin` です（`<keymap>` は `default` または `via`）。

@@ -1,5 +1,7 @@
 # ビルド手順
 
+> [English](../build.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
+
 事前に [setup.md](setup.md) の準備（git、`sudo` なしで動く Docker、`qmk_firmware` submodule の取得）を済ませてください。ARM ツールチェインをホストに入れる必要はありません。ビルドは Docker の中で完結します。
 
 ## ビルド
@@ -8,7 +10,7 @@
 
 ```sh
 ./tools/build.sh                                   # keymap = default（VIA 非対応）
-./tools/build.sh via                               # keymap = via（VIA 対応。docs/via.md）
+./tools/build.sh via                               # keymap = via（VIA 対応。docs/ja/via.md）
 ./tools/build.sh via -e HHKB_JIS_US_TOGGLE=no      # 2 つ目以降の引数は qmk compile にそのまま渡る
 ```
 

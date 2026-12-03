@@ -1,6 +1,6 @@
 # HHKB Professional HYBRID — QMK Firmware
 
-[English](README.en.md)
+> [English](../../README.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
 
 HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の純正ファームウェアを **QMK に置き換える**プロジェクトです。純正の更新と同じ範囲（STM32 アプリ領域 64 KiB）だけを HID 経由で書き換えて QMK を動かし、**分解せず**に純正へ戻せることを前提にしています。  
 このリポジトリ 1 つで、誰でも同一のファームウェアを再現できることを目標にしています（QMK 本体をコミット単位で固定）。  
@@ -14,30 +14,30 @@ HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の�
 
 ## はじめに
 
-**初めての人は [docs/quickstart.md](docs/quickstart.md) から始めてください。** 環境構築 → ビルド → 変換 → 状態確認 → 書き込み → 確認の順に、コマンドと期待する出力をまとめています。
+**初めての人は [docs/ja/quickstart.md](quickstart.md) から始めてください。** 環境構築 → ビルド → 変換 → 状態確認 → 書き込み → 確認の順に、コマンドと期待する出力をまとめています。
 
-- 対応機種：HHKB Professional HYBRID の**英語配列**（USB ID `04fe:0021`）。実機で確認しているのはこの機種だけです。日本語配列・Classic・Studio などは対象外です（[docs/device-state.md](docs/device-state.md#対応機種の確認)）。
-- 書き込みは **Linux**（`/dev/hidraw*` を使用。実機で確認済み）と **macOS**（libhidapi を使用。Apple シリコンの Mac 1 台で、純正→純正・純正→QMK・QMK→純正の書き込みを実機で確認済み。復元リハーサルを済ませるまで QMK を書き込めません。[docs/flashing.md](docs/flashing.md#macos-で書き込む安全確認と復元リハーサル)）。ビルドには Docker を使います。
+- 対応機種：HHKB Professional HYBRID の**英語配列**（USB ID `04fe:0021`）。実機で確認しているのはこの機種だけです。日本語配列・Classic・Studio などは対象外です（[docs/ja/device-state.md](device-state.md#対応機種の確認)）。
+- 書き込みは **Linux**（`/dev/hidraw*` を使用。実機で確認済み）と **macOS**（libhidapi を使用。Apple シリコンの Mac 1 台で、純正→純正・純正→QMK・QMK→純正の書き込みを実機で確認済み。復元リハーサルを済ませるまで QMK を書き込めません。[docs/ja/flashing.md](flashing.md#macos-で書き込む安全確認と復元リハーサル)）。ビルドには Docker を使います。
 - 純正ファームの HFB（PFU 公式配布）を各自で取得する必要があります。
 
 ## ドキュメント
 
 | 目的 | 文書 |
 |---|---|
-| 全体の流れ | [docs/quickstart.md](docs/quickstart.md) |
-| 環境構築（Docker、udev ルール、純正 HFB の取得と検証） | [docs/setup.md](docs/setup.md) |
-| キーボードの状態の見分け方・書き込み先の選び方・対応機種 | [docs/device-state.md](docs/device-state.md) |
-| ビルド | [docs/build.md](docs/build.md) |
-| 書き込み（`flash.py` のオプション） | [docs/flashing.md](docs/flashing.md) |
-| キー操作・Bluetooth・電源・LED | [docs/usage.md](docs/usage.md) |
-| VIA | [docs/via.md](docs/via.md) |
-| JIS 環境で US 刻印どおりに入力 | [docs/jis-us-toggle.md](docs/jis-us-toggle.md) |
-| 純正 FW への復帰 | [docs/restore-stock.md](docs/restore-stock.md) |
-| 困ったとき | [docs/troubleshooting.md](docs/troubleshooting.md) |
-| DFU による復旧（分解が必要な最終手段） | [docs/recovery.md](docs/recovery.md) |
-| ハードウェア・EEPROM | [docs/hardware.md](docs/hardware.md) |
-| 解析記録 | [docs/reverse-engineering/](docs/reverse-engineering/README.md) |
-| AI エージェント向けの運用ルール | [AGENTS.md](AGENTS.md) |
+| 全体の流れ | [docs/ja/quickstart.md](quickstart.md) |
+| 環境構築（Docker、udev ルール、純正 HFB の取得と検証） | [docs/ja/setup.md](setup.md) |
+| キーボードの状態の見分け方・書き込み先の選び方・対応機種 | [docs/ja/device-state.md](device-state.md) |
+| ビルド | [docs/ja/build.md](build.md) |
+| 書き込み（`flash.py` のオプション） | [docs/ja/flashing.md](flashing.md) |
+| キー操作・Bluetooth・電源・LED | [docs/ja/usage.md](usage.md) |
+| VIA | [docs/ja/via.md](via.md) |
+| JIS 環境で US 刻印どおりに入力 | [docs/ja/jis-us-toggle.md](jis-us-toggle.md) |
+| 純正 FW への復帰 | [docs/ja/restore-stock.md](restore-stock.md) |
+| 困ったとき | [docs/ja/troubleshooting.md](troubleshooting.md) |
+| DFU による復旧（分解が必要な最終手段） | [docs/ja/recovery.md](recovery.md) |
+| ハードウェア・EEPROM | [docs/ja/hardware.md](hardware.md) |
+| 解析記録 | [docs/ja/reverse-engineering/](reverse-engineering/README.md) |
+| AI エージェント向けの運用ルール | [AGENTS.md](../../AGENTS.md) |
 
 ## 現状（動作確認済み）
 
@@ -45,14 +45,14 @@ HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の�
 - ✅ Bluetooth（nRF52832 経由）での入力・スロット切替・ペアリング
 - ✅ メディアキー（音量など、BLE consumer）
 - ✅ 電源ボタン（長押しで OFF）・無操作自動スリープ（STOP モード, DIP SW6 で無効化）
-- ⚠️ 電池駆動時の省電力動作（4 MHz 動作、走査の間引きと Sleep、USB・読み取り回路の停止。既定で有効、`-e HHKB_LOW_POWER=no` で従来の動作に戻せる）。電池駆動でのキー入力・Bluetooth の接続と切替・電源ボタン長押しの OFF と起動・USB の抜き差しは実機で確認済み。自動スリープ・電源ボタン短押し・電池残量の表示・VIA は未確認。電池持ちの改善幅は未測定 — [docs/usage.md](docs/usage.md#電池駆動時の省電力動作)
+- ⚠️ 電池駆動時の省電力動作（4 MHz 動作、走査の間引きと Sleep、USB・読み取り回路の停止。既定で有効、`-e HHKB_LOW_POWER=no` で従来の動作に戻せる）。電池駆動でのキー入力・Bluetooth の接続と切替・電源ボタン長押しの OFF と起動・USB の抜き差しは実機で確認済み。自動スリープ・電源ボタン短押し・電池残量の表示・VIA は未確認。電池持ちの改善幅は未測定 — [docs/ja/usage.md](usage.md#電池駆動時の省電力動作)
 - ✅ インジケータ LED（接続状態・電源）。電池残量の低下は LED では表示せず、Bluetooth のホストに通知します（下の「電池残量」）
-- ✅ 最後に使った BT スロットへ電源 ON 時に再接続（見つからないときは約 60 秒で打ち切り。詳細は [docs/usage.md](docs/usage.md)）
+- ✅ 最後に使った BT スロットへ電源 ON 時に再接続（見つからないときは約 60 秒で打ち切り。詳細は [docs/ja/usage.md](usage.md)）
 - ✅ bootmagic（Esc を押しながら接続 → 純正の更新モードに入り、純正 FW へ復帰可能）。電池駆動では無効（USB 給電中だけ有効）にしており、両方を実機で確認済み
-- ✅ ハング・例外からの自動復帰と診断記録：ウォッチドッグのリセットや CPU の例外では QMK が起動し直し、続けて 3 回起きたときだけ更新モードに入る。状況は `tools/read_diag.py` で読み出せる。USB 給電・電池駆動の両方で実機確認済み（試験用ビルド `HHKB_DIAG_TEST=yes`） — [docs/troubleshooting.md](docs/troubleshooting.md#反応しなくなった原因を調べる診断記録)
-- ⚠️ 電池残量：純正同様の 4 段階（100/15/5/0 %）。詳細と検証状況は [docs/reverse-engineering/power-management.md](docs/reverse-engineering/power-management.md) を参照
-- ✅ JIS 環境で US 刻印どおりに入力する切替機能（`Ctrl+Alt+Shift+J`、VIA 版は任意のキーにも割り当て可）。ビルドオプションで有効/無効を選択可（既定は有効）— [docs/jis-us-toggle.md](docs/jis-us-toggle.md)
-- ✅ VIA 対応（`via` keymap）：キーマップ・マクロ・自動スリープ時間などを VIA で変更、EEPROM に保存 — [docs/via.md](docs/via.md)
+- ✅ ハング・例外からの自動復帰と診断記録：ウォッチドッグのリセットや CPU の例外では QMK が起動し直し、続けて 3 回起きたときだけ更新モードに入る。状況は `tools/read_diag.py` で読み出せる。USB 給電・電池駆動の両方で実機確認済み（試験用ビルド `HHKB_DIAG_TEST=yes`） — [docs/ja/troubleshooting.md](troubleshooting.md#反応しなくなった原因を調べる診断記録)
+- ⚠️ 電池残量：純正同様の 4 段階（100/15/5/0 %）。詳細と検証状況は [docs/ja/reverse-engineering/power-management.md](reverse-engineering/power-management.md) を参照
+- ✅ JIS 環境で US 刻印どおりに入力する切替機能（`Ctrl+Alt+Shift+J`、VIA 版は任意のキーにも割り当て可）。ビルドオプションで有効/無効を選択可（既定は有効）— [docs/ja/jis-us-toggle.md](jis-us-toggle.md)
+- ✅ VIA 対応（`via` keymap）：キーマップ・マクロ・自動スリープ時間などを VIA で変更、EEPROM に保存 — [docs/ja/via.md](via.md)
 
 対象外：Vial、macOS/Windows 公式 Keymap Tool 経由の書き込み。
 
@@ -61,7 +61,7 @@ HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の�
 - 書き込むのは STM32 アプリ領域 `0x08010000–0x0801FFFF`（64 KiB）と、純正の更新が触れる EEPROM アドレスのみ。PFU ブートローダ（`0x08000000–0x0800FFFF`）は変更しません。
 - 書き込みは純正の更新と同じ **HID 更新経路（E0/E1/E2/E3）**。CRC を含む起動判定も純正どおり更新されるため、書き込み後そのまま起動します。
 - **純正への復帰は分解不要**：`tools/flash.py` で純正 HFB を書き込むか、bootmagic（Esc を押しながら接続）でブートローダの更新モードに入って書き戻せます（実機で確認済み）。VIA 版は設定を純正のキーマップ領域に保存するため、どちらの経路でもその領域を消してから戻します。
-- DFU（基板の R6/R85 ショート）は物理分解が必要なため、切り分け・最終手段に限ります（[docs/recovery.md](docs/recovery.md)）。
+- DFU（基板の R6/R85 ショート）は物理分解が必要なため、切り分け・最終手段に限ります（[docs/ja/recovery.md](recovery.md)）。
 
 ### Bluetooth は純正 nRF ファームを流用しています
 
@@ -70,7 +70,7 @@ QMK 化しているのは STM32 アプリ側のみです。**Bluetooth 側は自
 - HFB は「純正 HFB の STM32 アプリ領域だけを QMK に差し替え、後半の nRF(Bluetooth) ファームイメージとコンテナ（ヘッダ・フッタ）は純正のまま残す」形で生成します（`tools/qmk_to_hfb.py`）。STM32 側の QMK は、この純正 nRF ファームに SPI で話しかけているだけです（`keyboards/hhkb_hybrid/nrf_spi.c`）。
 - したがって **生成される `.hfb` には PFU 製の proprietary バイナリ（nRF ファーム）が含まれ、再配布できません**。各利用者が自分で純正 `HHKB800_FW_A048.hfb` を用意し、変換のテンプレートに使う必要があります（本リポジトリが HFB を配布しない理由）。
 
-詳細な解析の根拠は [docs/reverse-engineering/](docs/reverse-engineering/) にまとめています。
+詳細な解析の根拠は [docs/ja/reverse-engineering/](reverse-engineering/) にまとめています。
 
 ## ディレクトリ構成
 
@@ -90,12 +90,12 @@ QMK 化しているのは STM32 アプリ側のみです。**Bluetooth 側は自
 │   ├── hfb_crc.py               HFB の CRC 計算
 │   ├── gen_via_json.py          VIA 定義 JSON の生成
 │   └── check_eeprom_refs.py     ファームが参照する EEPROM アドレスの検査
-└── docs/                        手順書と解析記録
+└── docs/                        手順書と解析記録（英語。docs/ja/ がこの日本語訳）
 ```
 
 ## ビルド
 
-前提：`git`、`sudo` なしで動く `docker`（[docs/setup.md](docs/setup.md)）。
+前提：`git`、`sudo` なしで動く `docker`（[docs/ja/setup.md](setup.md)）。
 
 ```sh
 git clone <このリポジトリの URL>
@@ -105,11 +105,11 @@ git submodule update --init qmk_firmware      # QMK 本体（コミット固定�
 ./tools/build.sh via                          # VIA 対応版 → qmk_firmware/.build/hhkb_hybrid_via.bin
 ```
 
-`qmk_firmware` 本体の取得は必須です（未取得なら `build.sh` が取得コマンドを案内して終了します）。本体があれば、ビルドに必要な QMK の下位 submodule（chibios / chibios-contrib / lufa / printf）は `build.sh` が自動で取得します。`build.sh` は実行のたびに `.build` を消すので、変換は直前にビルドした keymap に対して行ってください。詳細は [docs/build.md](docs/build.md)。
+`qmk_firmware` 本体の取得は必須です（未取得なら `build.sh` が取得コマンドを案内して終了します）。本体があれば、ビルドに必要な QMK の下位 submodule（chibios / chibios-contrib / lufa / printf）は `build.sh` が自動で取得します。`build.sh` は実行のたびに `.build` を消すので、変換は直前にビルドした keymap に対して行ってください。詳細は [docs/ja/build.md](build.md)。
 
 ## 書き込み
 
-事前に、udev ルールの設定と、純正 HFB（`https://origin.pfultd.com/downloads/hhkb/HHKB800_FW_A048.hfb`）を `local/HHKB800_FW_A048.hfb` に置いて sha256 を確認しておきます（[docs/setup.md](docs/setup.md)）。
+事前に、udev ルールの設定と、純正 HFB（`https://origin.pfultd.com/downloads/hhkb/HHKB800_FW_A048.hfb`）を `local/HHKB800_FW_A048.hfb` に置いて sha256 を確認しておきます（[docs/ja/setup.md](setup.md)）。
 
 ```sh
 # 1. QMK の .bin を純正更新用 HFB に変換（純正 HFB をテンプレートに使う）
@@ -122,17 +122,17 @@ python3 tools/flash.py --list
 python3 tools/flash.py --device /dev/hidrawN local/hhkb_hybrid_default.hfb
 ```
 
-VIA 対応版（`./tools/build.sh via`）を書き込む場合は、ファイル名の `default` を `via` に読み替えてください（`local/hhkb_hybrid_via.hfb`。手順は [docs/via.md](docs/via.md)）。
+VIA 対応版（`./tools/build.sh via`）を書き込む場合は、ファイル名の `default` を `via` に読み替えてください（`local/hhkb_hybrid_via.hfb`。手順は [docs/ja/via.md](via.md)）。
 
-すでに更新モード（`HHKB-Hybrid` と表示され、キー入力が効かない）の場合は `--resume` を付けます。書き込み中は VIA のページを閉じてください。状態の見分け方は [docs/device-state.md](docs/device-state.md)、途中で止まったときの対処は [docs/troubleshooting.md](docs/troubleshooting.md)。
+すでに更新モード（`HHKB-Hybrid` と表示され、キー入力が効かない）の場合は `--resume` を付けます。書き込み中は VIA のページを閉じてください。状態の見分け方は [docs/ja/device-state.md](device-state.md)、途中で止まったときの対処は [docs/ja/troubleshooting.md](troubleshooting.md)。
 
 ## VIA
 
-`via` keymap を書き込み、`via/hhkb_hybrid.json` を VIA に読み込ませると、キーマップ・マクロ・キーボード固有の設定（JIS/US 補正、自動スリープ時間、純正互換の Bluetooth キー操作）を VIA で変更できます。手順と制約は [docs/via.md](docs/via.md)。
+`via` keymap を書き込み、`via/hhkb_hybrid.json` を VIA に読み込ませると、キーマップ・マクロ・キーボード固有の設定（JIS/US 補正、自動スリープ時間、純正互換の Bluetooth キー操作）を VIA で変更できます。手順と制約は [docs/ja/via.md](via.md)。
 
 ## 純正 FW への復帰（分解不要）
 
-動作中の QMK に対して `tools/flash.py` で純正 HFB（`HHKB800_FW_A048.hfb`）を書き込むか、Esc を押しながら USB 接続（bootmagic）して更新モードに入ってから書き戻します。VIA 版では **`QK_BOOT` キーで更新モードに入って純正に戻すのは避けてください**（設定領域が残り、純正のキー入力が崩れます）。手順は [docs/restore-stock.md](docs/restore-stock.md)。
+動作中の QMK に対して `tools/flash.py` で純正 HFB（`HHKB800_FW_A048.hfb`）を書き込むか、Esc を押しながら USB 接続（bootmagic）して更新モードに入ってから書き戻します。VIA 版では **`QK_BOOT` キーで更新モードに入って純正に戻すのは避けてください**（設定領域が残り、純正のキー入力が崩れます）。手順は [docs/ja/restore-stock.md](restore-stock.md)。
 
 ## 反応しなくなった・再起動したとき（診断記録を残す）
 
@@ -142,23 +142,23 @@ QMK は、ウォッチドッグのリセット・CPU の例外・起動の理由
 2. そのまま、このリポジトリの環境の PC に USB で接続する。
 3. 状態を確認する（`python3 tools/flash.py --list`）。
    - `HHKB Hybrid QMK` なら、そのまま読み出す。
-   - キーが効かない（更新モード）、または US 配列で JIS/US 補正や VIA が使えない（ブートローダの内蔵キーボード）なら、先に QMK を書き込み直す。[docs/device-state.md](docs/device-state.md) に従って `--resume` の有無を決める。書き込んでも記録は残ります。
+   - キーが効かない（更新モード）、または US 配列で JIS/US 補正や VIA が使えない（ブートローダの内蔵キーボード）なら、先に QMK を書き込み直す。[docs/ja/device-state.md](device-state.md) に従って `--resume` の有無を決める。書き込んでも記録は残ります。
 4. 記録を読み出す（読み出しだけで、キーボードには書き込みません）。
 
    ```sh
    python3 tools/read_diag.py --map local/<書き込んだ HFB と同じビルドの .map>
    ```
 
-   AI エージェントに調べさせる場合は、このリポジトリで新しいセッションを開き、「`tools/read_diag.py` で診断記録を読んで原因を調べて」と依頼します（`read_diag.py` はキーボードの hidraw にコマンドを送るため、[AGENTS.md](AGENTS.md) のルールで実行前に承認を求められます）。
+   AI エージェントに調べさせる場合は、このリポジトリで新しいセッションを開き、「`tools/read_diag.py` で診断記録を読んで原因を調べて」と依頼します（`read_diag.py` はキーボードの hidraw にコマンドを送るため、[AGENTS.md](../../AGENTS.md) のルールで実行前に承認を求められます）。
 
 - **残る詳細は最後の 1 件だけです。** 回数は積み上がりますが、止まった場所などは次の異常で上書きされるので、起きたらなるべく早く読み出してください。
 - **起きたときの状況を控えておきます。** おおよその時刻、何をしていたか（入力中か放置中か）、キーが止まっていた時間、Bluetooth が切れたかどうかです。記録と突き合わせる手がかりになります。
 - 今の版では、ハングは 7〜11 秒、例外は 1〜2 秒で QMK のまま復帰し、再起動だけなら Bluetooth が数秒切れてつながり直すだけです。「一瞬止まった」「Bluetooth が切れた」程度でも記録は残っています。
-- 表示の見方は [docs/troubleshooting.md](docs/troubleshooting.md#反応しなくなった原因を調べる診断記録)。
+- 表示の見方は [docs/ja/troubleshooting.md](troubleshooting.md#反応しなくなった原因を調べる診断記録)。
 
 ## 再現性
 
-QMK 本体は submodule でコミット固定（tag `0.34.4`）、ビルドに使う Docker イメージもダイジェストで固定しています。同じコミットからは同じバイナリが得られるはずです。照合は `build.sh` が表示する `.bin` の sha256 で行います（[docs/build.md](docs/build.md#再現性)）。
+QMK 本体は submodule でコミット固定（tag `0.34.4`）、ビルドに使う Docker イメージもダイジェストで固定しています。同じコミットからは同じバイナリが得られるはずです。照合は `build.sh` が表示する `.bin` の sha256 で行います（[docs/ja/build.md](build.md#再現性)）。
 
 ## ライセンス
 

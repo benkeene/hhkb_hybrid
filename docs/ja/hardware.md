@@ -1,5 +1,7 @@
 # ハードウェア概要
 
+> [English](../hardware.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
+
 HHKB Professional HYBRID（英語配列, `PD-KB800` 系）の実機解析に基づくハードウェア情報。移植の詳細な根拠は [reverse-engineering/](reverse-engineering) を参照。
 
 ## MCU
