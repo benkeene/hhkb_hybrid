@@ -153,7 +153,7 @@ QMK keeps things such as watchdog resets, CPU faults and the reason for booting 
    python3 tools/read_diag.py --map local/<the .map of the same build as the flashed HFB>
    ```
 
-   To have an AI agent investigate, open a new session in this repository and ask it to "read the diagnostic record with `tools/read_diag.py` and investigate the cause" (`read_diag.py` sends a command to the keyboard's hidraw, so under the rules in [AGENTS.md](AGENTS.md) you will be asked for approval before it runs).
+   To have an AI agent investigate, open a new session in this repository and ask it to "read the diagnostic record with `tools/read_diag.py` and investigate the cause" (`read_diag.py` only reads, so under the rules in [AGENTS.md](AGENTS.md) the agent may run it without asking for approval).
 
 - **Details are kept only for the most recent event.** The counts accumulate, but things such as where it stopped are overwritten by the next anomaly, so read the record out as soon as you can after it happens.
 - **Note down the circumstances when it happened.** The approximate time, what you were doing (typing or leaving it idle), how long the keys were stopped, and whether Bluetooth disconnected. These are clues for matching against the record.

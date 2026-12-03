@@ -19,7 +19,9 @@ This file holds only the rules that always apply. Read the following only for th
 Do the following only **after showing the user the target and the content immediately before running it, and receiving explicit approval**. Do not reuse an earlier approval.
 
 - Writing with `tools/flash.py` (everything except `--list` and `--dry-run`)
-- Any write to the keyboard's hidraw (on macOS, the HID interface opened through libhidapi): update commands such as `AA AA E0` / `AA AA F0`, and commands that change VIA settings
+- Any write to the keyboard's hidraw (on macOS, the HID interface opened through libhidapi): update commands such as `AA AA E0` / `AA AA F0`, and commands that change VIA settings. The only exceptions are the read-only commands listed in the next section
+- `python3 tools/via_keymap.py apply <file>` (it rewrites keys of the keymap stored in the keyboard)
+- Every action of `python3 tools/dyn_features.py` except `list`: `unlock`, `lock`, `clear`, and setting a `tap-dance`, `combo` or `override` (`unlock` also stops key presses from being typed while it waits, and needs the user to hold keys)
 - DFU-related operations (`dfu-util` and so on)
 
 ### Read-only operations allowed without approval
@@ -30,6 +32,14 @@ Do the following only **after showing the user the target and the content immedi
 - Viewing `lsusb` and sysfs (`/sys/class/hidraw/*/device/uevent`, `report_descriptor` and so on)
 - Viewing the kernel log (`journalctl -k`)
 - The VIA read commands in "Checking the running firmware (no writes)" of `docs/via.md` (only `0x01` / `0x11` / `0x04` / `0x08`)
+- The tools below, which send only commands that read from a keyboard running this repository's QMK (nothing is written to its flash or EEPROM, and no setting or state changes). If one times out, do not retry in a loop: ask the user to close the VIA page
+  - `python3 tools/read_diag.py` (reset diagnostics, `AA AA C0`)
+  - `python3 tools/read_sensors.py`, also with `--watch` or `--csv` (key sensor readings, `AA AA C2`)
+  - `python3 tools/read_mem.py <region> <output>` (EEPROM, bootloader or option bytes, `AA AA C1`; only firmware built with `HHKB_MEM_READ=yes` answers). The output contains PFU code, calibration and Bluetooth pairing data: write it under `local/` only, and never commit or distribute it
+  - `python3 tools/via_keymap.py diff <file>` (compares a layout file with the keyboard, VIA `0x11` / `0x04`)
+  - `python3 tools/dyn_features.py list` (tap dances, combos and key overrides, `AA AA C3` info / get)
+- `python3 tools/stock_keymap.py` (it reads a dump file only and sends nothing to the keyboard)
+- Do not run any of these while a `flash.py` write is in progress
 
 ### Mandatory checks before a write
 

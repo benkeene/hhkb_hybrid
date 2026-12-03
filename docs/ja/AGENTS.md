@@ -19,7 +19,9 @@
 次の操作は、**実行の直前に対象と内容をユーザーに示し、明示的な承認を得てから**行います。以前の承認は流用しません。
 
 - `tools/flash.py` による書き込み（`--list` と `--dry-run` 以外のすべて）
-- キーボードの hidraw（macOS では libhidapi で開く HID インターフェース）への書き込み全般（`AA AA E0` / `AA AA F0` などの更新コマンド、VIA の設定を変えるコマンド）
+- キーボードの hidraw（macOS では libhidapi で開く HID インターフェース）への書き込み全般（`AA AA E0` / `AA AA F0` などの更新コマンド、VIA の設定を変えるコマンド）。例外は、次の節に挙げる読み取り専用のコマンドだけ
+- `python3 tools/via_keymap.py apply <ファイル>`（キーボードに保存されたキーマップのキーを書き換える）
+- `python3 tools/dyn_features.py` の `list` 以外のすべての操作：`unlock`、`lock`、`clear`、`tap-dance` / `combo` / `override` の設定（`unlock` は、待っている間キー入力を止め、ユーザーがキーを押し続ける必要もある）
 - DFU 関連の操作（`dfu-util` など）
 
 ### 承認なしで行ってよい読み取り専用の操作
@@ -30,6 +32,14 @@
 - `lsusb`、sysfs（`/sys/class/hidraw/*/device/uevent`、`report_descriptor` など）の閲覧
 - カーネルログの閲覧（`journalctl -k`）
 - `docs/via.md` の "Checking the running firmware (no writes)"（日本語訳は `docs/ja/via.md` の「動作中のファームを確認する（書き込みなし）」）にある VIA の読み出しコマンド（`0x01` / `0x11` / `0x04` / `0x08` だけ）
+- 次のツール。このリポジトリの QMK が動いているキーボードから読み出すコマンドだけを送る（フラッシュや EEPROM には何も書き込まず、設定や状態も変えない）。タイムアウトしたら繰り返し試さず、ユーザーに VIA のページを閉じてもらう
+  - `python3 tools/read_diag.py`（リセットの診断記録、`AA AA C0`）
+  - `python3 tools/read_sensors.py`（`--watch`、`--csv` も可。キーセンサーの読み値、`AA AA C2`）
+  - `python3 tools/read_mem.py <領域> <出力>`（EEPROM、ブートローダー、オプションバイト、`AA AA C1`。`HHKB_MEM_READ=yes` でビルドしたファームだけが応答する）。出力には PFU のコード、キャリブレーション、Bluetooth のペアリング情報が含まれる。`local/` の下にだけ書き出し、コミットや配布をしない
+  - `python3 tools/via_keymap.py diff <ファイル>`（配列ファイルとキーボードを比べる、VIA の `0x11` / `0x04`）
+  - `python3 tools/dyn_features.py list`（タップダンス、コンボ、キーオーバーライド、`AA AA C3` の info / get）
+- `python3 tools/stock_keymap.py`（ダンプのファイルを読むだけで、キーボードには何も送らない）
+- `flash.py` の書き込みの実行中は、これらのどれも実行しない
 
 ### 書き込み前の必須チェック
 
