@@ -78,6 +78,7 @@ python3 tools/stock_keymap.py local/eeprom.bin --mode mac -o local/stock_keymap.
 
 - `--mode` は純正で使っていたモードです。DIP SW1 / SW2 が OFF / OFF または ON / ON なら `hhk`、ON / OFF なら `win`、OFF / ON なら `mac`。
 - できたファイルは、VIA の **CONFIGURE** タブの **SAVE + LOAD** で **Load** から読み込みます。
+- VIA を使わない場合、`python3 tools/via_keymap.py diff <ファイル>` でファイルとキーボードで違うキーを表示し（読み取りだけ）、`python3 tools/via_keymap.py apply <ファイル>` でそのキーを書き込んで読み戻します。`apply` は、VIA でキーを割り当てるのと同じく、キーボードに保存されたキーマップを変更します。先に VIA のページを閉じてください。扱えるキー名は `stock_keymap.py` が書き出すもの、`MO(n)`、`0xNNNN` です。それ以外の名前を含むファイルは VIA で読み込んでください。
 - 純正の表には DIP SW3〜SW5 の効果がすでに入っています（純正は切り替え時にキーを書き換える方式）。
 - 取り込めないもの：修飾キーとの組み合わせ（純正の表 B。QMK が同じ領域を設定の保存に使うので、QMK で取ったダンプには残っていない）、Bluetooth のキー操作（表には無く、QMK 側の実装が働く）。
 - HHK モードの ◇ キーは、純正と同じ `KC_INT5` / `KC_INT4` として取り込まれます。

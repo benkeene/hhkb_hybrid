@@ -78,6 +78,7 @@ python3 tools/stock_keymap.py local/eeprom.bin --mode mac -o local/stock_keymap.
 
 - `--mode` is the mode you used with the stock firmware. With DIP SW1 / SW2 at OFF / OFF or ON / ON it is `hhk`, at ON / OFF it is `win`, and at OFF / ON it is `mac`.
 - Load the resulting file with **Load** under **SAVE + LOAD** on VIA's **CONFIGURE** tab.
+- Without VIA, `python3 tools/via_keymap.py diff <file>` shows which keys of the file differ from the keyboard (read only), and `python3 tools/via_keymap.py apply <file>` writes those keys and reads them back. `apply` changes the keymap stored in the keyboard, the same as assigning keys in VIA; close the VIA page first. It knows the key names `stock_keymap.py` writes, `MO(n)` and `0xNNNN`; load files with other names in VIA.
 - The stock table already includes the effects of DIP SW3–SW5 (the stock firmware rewrites the keys when a switch is changed).
 - What cannot be imported: combinations with modifier keys (the stock table B; QMK uses the same area to store its settings, so a dump taken on QMK no longer holds them), and the Bluetooth key operations (they are not in the table; the QMK implementation handles them).
 - The ◇ keys of the HHK mode are imported as `KC_INT5` / `KC_INT4`, the same as the stock firmware sends.
