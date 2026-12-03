@@ -98,7 +98,7 @@ The write functions are application `0x08012144` and bootloader `0x08002748` (bo
 | `0x08080300` | Keymap magic (valid when `0xAAAA`) | Application `0x0801B63C` / bootloader |
 | `0x08080310–0x0808034F` / `0x08080350` | Settings table 64B / magic | Application `0x0801B400` / bootloader `0x080021C0` |
 | `0x08080360` / `0x08080370` | Boot flag / application CRC | E0 and E3 (see `hardware.md`) |
-| `0x08080380–0x0808047F` | BT connection target records, 16 entries × 16B (all erased when full, `0x0801AD98`) | Application `0x0801B148` |
+| `0x08080380–0x0808047F` | BT connection target records, 16 entries × 16B (all erased when full, `0x0801AD98` / `0x08001788`) | Application `0x0801B148` / bootloader `0x08001860` |
 | `0x08080500–0x08080513` | Mode settings, 5 words | Application `0x0801B288` / bootloader `0x08002234` |
 | `0x08080520` | Sleep time (minutes) | Application `0x0801B620` |
 | `0x08080700–0x08080CFF` | Keymap table B (n=0..2, 0x80 ×4 from `0x08080700 + n*0x200`) | Application `0x0801B57C` only |
@@ -109,7 +109,8 @@ The write functions are application `0x08012144` and bootloader `0x08002748` (bo
 | `0x08081400–0x080816FF` | Second half of keymap table A (0x80 ×2 from `0x08081400 + n*0x100`) | Application `0x0801B45C` only |
 
 - The HID update (E0–E3) writes only the boot flag, the CRC and the update request. It does not touch the keymap areas.
-- Anything other than the above (`0x08080480–0x080804FF`, `0x08080524–0x080806FF`, `0x08080D00–0x08080FFF`, `0x08081370–0x080813FF`, `0x08081700–0x080817FF`) is not found as a constant reference.
+- Anything other than the above (`0x08080480–0x080804FF`, `0x08080524–0x080806FF`, `0x08080D00–0x08080FFF`, `0x08081370–0x080813FF`, `0x08081700–0x080817FF`) is not found as a constant reference. 4-3 confirms that writes to computed addresses do not reach them either.
+- Every write is 32 bits wide. A single-item write such as `0x08080520`, `0x08081338` or `0x08081360` also occupies 4 bytes (`0x08080520–0x08080523` and so on).
 
 ### 4-2. Loading the keymap and writing back the defaults [confirmed: code disassembly / the call timing is inferred]
 
@@ -121,6 +122,37 @@ The write functions are application `0x08012144` and bootloader `0x08002748` (bo
 - In the EEPROM dump of 2026-09-13 (DFU alt=2), `0x08080300 = 0xAAAA`, and `0x08080700–0x08080CFF` and `0x08081400–0x080816FF` are all zero.
 - However, the **bootloader** checks the magic before the stock application does (`0x0800C498` → `0x080047A0`). If it is invalid, it loads the keymap into RAM with the defaults, rewrites **only table A and `0x08080500`** with `0x08001FA8`, and sets the magic back to `0xAAAA`. The bootloader does not reference table B. Therefore, merely invalidating the magic leaves the contents of table B to be read as they are by the stock application [confirmed: code disassembly + real hardware].
 - QMK's VIA support uses the table B area (`0x08080700–0x08080CFF`) as the EEPROM for VIA. Because of the above, table B must be reset to zero (the stock state at the time of the dump) before returning to stock. It was verified on hardware that key input breaks on the stock firmware if you return with VIA data left in table B ([../via.md](../via.md), [../restore-stock.md](../restore-stock.md)).
+
+### 4-3. Tracing the write paths, and the unused regions [confirmed: code disassembly + one unit of real hardware / with caveats]
+
+This checks whether the stock application or the bootloader can write, through a computed address, to the five regions that 4-1 lists as "not found as a constant reference" (2026-12-02; the stock application A0.48 and a bootloader read out of real hardware).
+
+Method:
+
+- The EEPROM unlock keys (PEKEYR) appear as constants exactly once in the bootloader and once in the application. Enumerating the functions that use the FLASH registers leaves a single function that writes data, a 32-bit program routine (bootloader `0x08002748`, application `0x08012144`; its first argument, the type, is ignored).
+- That function has 51 call sites in the bootloader and 50 in the application. A linear disassembly and a scan for BL instructions at every 2 bytes give the same counts.
+- For each call, the destination was checked to be a constant, or "a constant base + a loop variable with a constant limit". No direct store or memcpy through a register holding an EEPROM address was found.
+- The functions that call the program routine do not appear in the interrupt vectors or in tables of function pointers (indirect calls were excluded by this search only; they were not followed one by one).
+
+Results:
+
+- Every EEPROM write falls inside the ranges of the table in 4-1. No write path that reaches the five regions was found.
+- A value passed from the host (HID) or from the nRF never decides a write address. The only things selected by a value are the mode number (limited to 0..4 by a switch), the choice of calibration table (0/1) and the free slot of the BT records (limited by a loop).
+- The writer of keymap table A, `0x0801B45C(n)`, and the writer of table B, `0x0801B57C(n)`, do not check n inside the function. With n of 3 or more they would reach `0x08081700–` and `0x08080D00–`, but they are called only from six places each in `0x0801B848`, and every one passes the constant 0 / 1 / 2 just before the call.
+- Erase paths that are not in the table of 4-1: functions that zero `0x08081000–0x0808120F` and the two magics (bootloader `0x0800BA70`, application `0x0801AE10`), and functions that zero `0x08081200–0x080812FF` (bootloader `0x08001CE4`, application `0x0801ADC4`). They are called from the handling of the USB service commands (`0x08007ED8` / `0x08014044`). **These paths erase the factory calibration, so do not send those commands.**
+- The stock application contains **code that rewrites the bootloader**: erasing flash `0x08000000–0x0800FFFF` (`0x0801B6FC`; inferred to be E5 from the response code), programming (E6) and a CRC check (E7, `0x08011970`). **Do not send E5–E7 to the stock application.** The tools in this repository do not send them.
+
+Caveats (unresolved):
+
+- The update writers (E2 in the bootloader, `0x0800BBE8`; E6 in the application, `0x0801B720`) have no upper-limit check on the destination pointer. With the correct format that `tools/flash.py` sends (57 bytes per packet) it stops at the end of the image. If packets with a wrong length kept being sent, the pointer would pass through an unimplemented address range (`0x08030000–0x0807FFFF`) before reaching the EEPROM, which is thought to cause a HardFault, but this has not been confirmed statically.
+- The same two functions do not check the length byte of a packet, so a malformed packet can corrupt RAM. The conclusions of this section assume that memory is not corrupted.
+
+Check on real hardware (one Type-S unit, A0.48, 2026-12-02; read out with a QMK `HHKB_MEM_READ` build and `tools/read_mem.py`):
+
+- In the EEPROM of a unit that had been used with the stock firmware for a long time, all five regions were zero. There was no non-zero byte outside the write ranges.
+- A read-out on QMK → back to stock and use (changing a key in the Keymap Tool and writing it, Bluetooth pairing and switching between USB and Bluetooth, changing a DIP switch and cycling the power, off / on with the power button) → back to QMK and a read-out: comparing before and after, 29 bytes changed, and only in keymap table A (11 B), the BT connection target records (16 B = one entry) and the mode settings (2 B). The five regions and the calibration (`0x08081000–0x080812FF`) did not change.
+- Table B (`0x08080700–0x08080CFF`) is rewritten by QMK at its first startup, so this comparison does not show what the stock firmware wrote there.
+- Only one unit and one version (A0.48) were checked. A future stock firmware could still start using these regions, so the regions QMK has used are returned to zero before going back to stock.
 
 ## 5. Classic vs Hybrid comparison [high confidence]
 
