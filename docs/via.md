@@ -85,6 +85,35 @@ python3 tools/stock_keymap.py local/eeprom.bin --mode mac -o local/stock_keymap.
 - An EEPROM dump contains data specific to the unit. Keep it in `local/`, and do not commit or distribute it.
 - The format of the table is in 4-4 of [reverse-engineering/stm32-analysis.md](reverse-engineering/stm32-analysis.md). With dumps from one unit (Mac mode; the default layout, and a layout with two keys changed), the converted result was confirmed to match the actual layout.
 
+### Tap dance, combos and key overrides (experimental)
+
+The VIA-enabled build holds 16 tap dances, 16 combos and 16 key overrides that can be changed while the keyboard runs. VIA has no screen for them: they are edited with `tools/dyn_features.py`.
+
+| Feature | What it does | Example |
+|---|---|---|
+| Tap dance | One key does different things for a tap, a hold, a double tap, and a tap followed by a hold | Tap for Esc, hold for Control |
+| Combo | 2 to 4 keys pressed together send another key | J+K sends Esc |
+| Key override | A modifier plus a key sends another key | Shift+Backspace sends Delete |
+
+```sh
+python3 tools/dyn_features.py list                                   # read only
+python3 tools/dyn_features.py unlock                                 # then hold Esc and Return for 5 seconds
+python3 tools/dyn_features.py combo 0 --keys KC_J KC_K --output KC_ESC
+python3 tools/dyn_features.py override 0 --mods shift --trigger KC_BSPC --replacement KC_DEL
+python3 tools/dyn_features.py tap-dance 0 --tap KC_ESC --hold KC_LCTL
+python3 tools/dyn_features.py combo 0 --off                          # empty one entry
+python3 tools/dyn_features.py lock
+```
+
+- **Unlock**: writing an entry is refused until the keyboard is unlocked. Run `unlock` and hold Esc and Return (the keys at those positions) together for 5 seconds within 30 seconds; the blue LED flashes quickly three times. Key presses are not typed while the keyboard waits. It stays unlocked until `lock` or until the keyboard restarts. This keeps another program on the computer from silently changing what your keys send. It guards only these entries: VIA's own keymap and macro editing, and the update commands of `flash.py`, work as before.
+- A tap dance does nothing until it is assigned to a key. Assign `TD(n)` in VIA with the **Any** key as `0x5700 + n` (`TD(0)` = `0x5700`).
+- The entries are stored in the settings block `0x08080D00–0x08080FFF`, which the stock firmware never writes ([reverse-engineering/stm32-analysis.md](reverse-engineering/stm32-analysis.md), 4-3). A header holds a version and a checksum. A blank block means no entries. If the header does not match (for example after power was lost in the middle of a write), all entries are ignored and are emptied by the next write; the keymap is not affected.
+- Nothing is written at start-up or while typing: only `set`-type commands and `clear` write.
+- The block is zeroed together with the VIA area whenever that area is erased: before a return to the stock firmware (section 6) and by bootmagic. "Reset settings" in the HHKB menu does not empty the entries; use `clear`.
+- Build with `-e HHKB_DYN_FEATURES=no` to leave the three features out (about 5.8 KB smaller).
+- The tap dance behavior and the entry formats are adapted from vial-qmk (`quantum/vial.c`, GPL-2.0-or-later); the Vial app and its protocol are not supported.
+- **Status**: with no entries, typing on real hardware is unaffected (one unit). Unlocking and entries of each kind have not been tested on hardware yet.
+
 ## 4. HHKB menu (keyboard-specific settings)
 
 An **HHKB** menu is added to the VIA settings screen, and the following items are listed on the left.
@@ -135,6 +164,7 @@ For the detailed steps, and for how to fix it when key input is already broken, 
 | Address | Use |
 |---|---|
 | `0x08080700–0x08080CFF` (1,536 B) | VIA storage area (QMK's eeconfig, VIA settings, the keymap for 8 layers, macros, 2 B of HHKB menu settings). The same area as keymap table B of the stock firmware |
+| `0x08080D00–0x08080FFF` (768 B) | Settings block: tap dances, combos and key overrides (above). The stock firmware never writes it; it is zeroed together with the VIA area |
 | `0x08080300` | Valid mark of the stock keymap. The VIA build invalidates it when it initializes the area |
 | `0x08080520` | JIS/US correction ON/OFF (the least significant bit of the stock sleep time setting byte, shared with the default build) |
 

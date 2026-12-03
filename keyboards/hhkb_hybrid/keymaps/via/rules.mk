@@ -6,3 +6,7 @@ EEPROM_DRIVER = custom
 
 # Caps Word (QK_CAPS_WORD_TOGGLE, or both Shift keys together)
 CAPS_WORD_ENABLE = yes
+
+# Tap dance, combos and key overrides stored in the EEPROM (dyn_features.c).
+# Build with -e HHKB_DYN_FEATURES=no to leave them out.
+HHKB_DYN_FEATURES ?= yes

@@ -85,6 +85,35 @@ python3 tools/stock_keymap.py local/eeprom.bin --mode mac -o local/stock_keymap.
 - EEPROM のダンプには個体ごとのデータが含まれます。`local/` に置き、コミットや配布をしないでください。
 - 表の形式は [reverse-engineering/stm32-analysis.md](reverse-engineering/stm32-analysis.md) の 4-4。実機 1 台（Mac モード、既定の配置と 2 キーを変更した配置）のダンプで、変換結果が実際の配置と一致することを確認しています。
 
+### タップダンス・コンボ・キーオーバーライド（実験的）
+
+VIA 対応版は、キーボードの動作中に変更できるタップダンス 16 個、コンボ 16 個、キーオーバーライド 16 個を持ちます。VIA には編集画面が無いので、`tools/dyn_features.py` で編集します。
+
+| 機能 | 内容 | 例 |
+|---|---|---|
+| タップダンス | 1 つのキーが、タップ、長押し、ダブルタップ、タップしてから長押しで別の動作をする | タップで Esc、長押しで Control |
+| コンボ | 2〜4 個のキーを同時に押すと別のキーを送る | J+K で Esc |
+| キーオーバーライド | 修飾キーとキーの組み合わせで別のキーを送る | Shift+Backspace で Delete |
+
+```sh
+python3 tools/dyn_features.py list                                   # 読み取りだけ
+python3 tools/dyn_features.py unlock                                 # 続けて Esc と Return を 5 秒間押し続ける
+python3 tools/dyn_features.py combo 0 --keys KC_J KC_K --output KC_ESC
+python3 tools/dyn_features.py override 0 --mods shift --trigger KC_BSPC --replacement KC_DEL
+python3 tools/dyn_features.py tap-dance 0 --tap KC_ESC --hold KC_LCTL
+python3 tools/dyn_features.py combo 0 --off                          # 1 つを空にする
+python3 tools/dyn_features.py lock
+```
+
+- **ロック解除**：キーボードのロックを解除するまで、エントリーの書き込みは拒否されます。`unlock` を実行し、30 秒以内に Esc と Return（その位置のキー）を同時に 5 秒間押し続けると、青 LED が素早く 3 回点滅します。待っている間、押したキーは入力されません。`lock` を実行するかキーボードを再起動するまで、解除されたままです。PC 上の別のプログラムが、キーの送る内容を気付かれずに変えることを防ぎます。保護するのはこれらのエントリーだけです。VIA のキーマップやマクロの編集、`flash.py` の更新コマンドは従来どおり動きます。
+- タップダンスは、キーに割り当てるまで何もしません。VIA の **Any** キーで `TD(n)` を `0x5700 + n` として割り当てます（`TD(0)` = `0x5700`）。
+- エントリーは、純正ファームが書き込まない設定ブロック `0x08080D00–0x08080FFF` に保存します（[reverse-engineering/stm32-analysis.md](reverse-engineering/stm32-analysis.md) の 4-3）。先頭に版番号とチェックサムを持ちます。ブロックが空ならエントリー無しです。先頭が一致しない場合（書き込みの途中で電源が切れたときなど）は、すべてのエントリーを無視し、次の書き込みで空にします。キーマップには影響しません。
+- 起動時や入力中には書き込みません。書き込むのは設定コマンドと `clear` だけです。
+- このブロックは、VIA の領域を消去するとき（純正 FW に戻す前（6 章）と bootmagic）に、一緒にゼロに戻ります。HHKB メニューの「設定の初期化」ではエントリーは空になりません。`clear` を使ってください。
+- `-e HHKB_DYN_FEATURES=no` でビルドすると、3 つの機能を外せます（約 5.8 KB 小さくなる）。
+- タップダンスの動作とエントリーの形式は vial-qmk（`quantum/vial.c`、GPL-2.0-or-later）を基にしています。Vial アプリとそのプロトコルには対応していません。
+- **状況**：エントリーが無い状態で、実機（1 台）の入力に影響が無いことを確認しています。ロック解除と各種エントリーは、実機ではまだ試していません。
+
 ## 4. HHKB メニュー（キーボード固有の設定）
 
 VIA の設定画面に **HHKB** メニューが追加され、左側の一覧に次の項目が並びます。
@@ -135,6 +164,7 @@ VIA の設定は、純正 FW がキーマップ（表 B）に使う EEPROM 領�
 | アドレス | 用途 |
 |---|---|
 | `0x08080700–0x08080CFF`（1,536 B） | VIA の保存領域（QMK の eeconfig、VIA 設定、8 レイヤー分のキーマップ、マクロ、HHKB メニューの設定 2 B）。純正 FW のキーマップ表 B と同じ領域 |
+| `0x08080D00–0x08080FFF`（768 B） | 設定ブロック：タップダンス、コンボ、キーオーバーライド（上記）。純正 FW は書き込まない。VIA の領域と一緒にゼロに戻す |
 | `0x08080300` | 純正キーマップの有効マーク。VIA 版は領域を初期化するときに無効化します |
 | `0x08080520` | JIS/US 補正の ON/OFF（純正のスリープ時間設定バイトの最下位ビット、default 版と共通） |
 

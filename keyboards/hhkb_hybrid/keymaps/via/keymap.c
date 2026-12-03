@@ -45,3 +45,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_L6] = LAYOUT_TRNS,
     [_L7] = LAYOUT_TRNS,
 };
+
+#ifdef HHKB_DYN_FEATURES
+/* The tables QMK reads for tap dance, combos and key overrides. They are filled
+   at run time from the EEPROM (dyn_features.c). */
+tap_dance_action_t tap_dance_actions[HHKB_TAP_DANCE_ENTRIES];
+combo_t            key_combos[HHKB_COMBO_ENTRIES];
+extern key_override_t hhkb_key_overrides[HHKB_KEY_OVERRIDE_ENTRIES];
+#    define KO(n) &hhkb_key_overrides[n]
+const key_override_t *key_overrides[HHKB_KEY_OVERRIDE_ENTRIES] = {KO(0), KO(1), KO(2), KO(3), KO(4), KO(5), KO(6), KO(7), KO(8), KO(9), KO(10), KO(11), KO(12), KO(13), KO(14), KO(15)};
+_Static_assert(HHKB_KEY_OVERRIDE_ENTRIES == 16, "list every entry in key_overrides");
+#endif

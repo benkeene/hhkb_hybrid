@@ -8,6 +8,9 @@
 #endif
 #include "nrf_spi.h"
 #include "led_indicator.h"
+#ifdef HHKB_DYN_FEATURES
+#    include "dyn_features.h"
+#endif
 #include "power.h"
 #include "hhkb_diag.h"
 
@@ -349,6 +352,9 @@ void keyboard_post_init_kb(void) {
 #ifdef VIA_ENABLE
     apply_autosleep(); /* VIA setting; runs after via_init() and eeconfig init */
     dip_apply();       /* DIP SW3..SW5 -> keymap, only when a switch has changed */
+#endif
+#ifdef HHKB_DYN_FEATURES
+    dyn_features_init();
 #endif
     int8_t saved = power_load_last_slot();
     if (saved >= 0) {
@@ -725,6 +731,11 @@ static bool stock_keys_enabled(void) {
 }
 
 bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
+#ifdef HHKB_DYN_FEATURES
+    if (record->event.pressed && dyn_features_blocking_keys()) {
+        return false; /* the unlock keys are being held: type nothing */
+    }
+#endif
 #ifdef HHKB_DIAG_TEST
     /* Test build only (HHKB_DIAG_TEST=yes): exercise the watchdog / fault
        fail-safe and the diagnostics. Ctrl+Alt+Shift+F11 stops the main loop
@@ -983,6 +994,9 @@ static void diag_update(bool vbus, bool usb_configured, bool usb_pending) {
 }
 
 void housekeeping_task_kb(void) {
+#ifdef HHKB_DYN_FEATURES
+    dyn_features_task();
+#endif
 #ifdef VIA_ENABLE
     if (via_reset_pending && timer_elapsed32(via_reset_since) >= VIA_RESET_DELAY_MS) {
         eeconfig_disable();    /* same as EE_CLR: full eeconfig/VIA init on the next boot */
@@ -1273,6 +1287,13 @@ static bool fwup_command(uint8_t *data, uint8_t length) {
 #ifdef HHKB_MEM_READ
     if (data[2] == FWUP_MEM_READ && data[4] == 0 && length >= 7) {
         mem_read(data, response);
+        raw_hid_send(response, sizeof(response));
+        return true;
+    }
+#endif
+#ifdef HHKB_DYN_FEATURES
+    if (data[2] == 0xC3 && data[4] == 0 && length >= 7) { /* tap dance / combos / key overrides: dyn_features.c */
+        dyn_features_command(data, length, response);
         raw_hid_send(response, sizeof(response));
         return true;
     }

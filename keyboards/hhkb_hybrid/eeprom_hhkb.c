@@ -23,7 +23,7 @@
 #include "eeprom_driver.h"
 
 #define HHKB_EEPROM_BASE  0x08080700U /* stock keymap table B */
-#define HHKB_EEPROM_LIMIT 1536U       /* ..0x08080CFF */
+#define HHKB_EEPROM_LIMIT 2304U       /* ..0x08080FFF: table B (1536 B), then the settings block (768 B) the stock firmware never writes */
 
 /* Stock keymap tables are used only while this reads 0xAAAA (u16). */
 #define STOCK_KEYMAP_MAGIC_ADDR 0x08080300U
@@ -31,7 +31,7 @@
 #define NVM_PEKEY1 0x89ABCDEFU
 #define NVM_PEKEY2 0x02030405U
 
-_Static_assert(EEPROM_SIZE <= HHKB_EEPROM_LIMIT, "EEPROM_SIZE exceeds the stock keymap table B window");
+_Static_assert(EEPROM_SIZE <= HHKB_EEPROM_LIMIT, "EEPROM_SIZE exceeds the stock keymap table B window and the settings block");
 _Static_assert((EEPROM_SIZE % 4) == 0, "EEPROM_SIZE must be word aligned");
 
 #define EE_BYTE(offset) (*(volatile uint8_t *)(HHKB_EEPROM_BASE + (offset)))

@@ -17,8 +17,10 @@ from pathlib import Path
 EEPROM_START = 0x08080000
 EEPROM_END = 0x08081800
 
-# eeprom_hhkb.c: stock keymap table B, base and end bound
-VIA_WINDOW = (0x08080700, 0x08080D00)
+# eeprom_hhkb.c: stock keymap table B (0x08080700..0x08080CFF) and the settings
+# block after it (0x08080D00..0x08080FFF, never written by the stock firmware:
+# docs/reverse-engineering/stm32-analysis.md 4-3), base and end bound
+VIA_WINDOW = (0x08080700, 0x08081000)
 
 ALLOWED = {
     0x08080300: "stock keymap magic (invalidated on EEPROM format)",
@@ -52,7 +54,7 @@ def main() -> int:
         elif args.mem_read and value == EEPROM_START:
             note = "EEPROM base (HHKB_MEM_READ read-only dump)"
         elif VIA_WINDOW[0] <= value <= VIA_WINDOW[1]:
-            note = "VIA EEPROM window"
+            note = "VIA EEPROM window / settings block"
         else:
             note = "NOT ALLOWED"
             bad += 1
