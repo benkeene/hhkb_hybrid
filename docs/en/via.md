@@ -75,6 +75,7 @@ An **HHKB** menu is added to the VIA settings screen, and the following items ar
 | JIS/US correction | Whether Ctrl+Alt+Shift+J switches the correction | Enabled |
 | Auto-sleep | Time without operation until auto-sleep (1 / 5 / 10 / 30 / 60 minutes). On battery power only. Always disabled if DIP SW6 is ON | 30 minutes |
 | Bluetooth key operations | Whether to use the stock-compatible key operations (Fn+Ctrl+1–4 / Fn+Ctrl+0 / Fn+Q / Fn+X / Fn+Ctrl+Del+number). When OFF, you operate Bluetooth only with the BT keys of the Custom tab | Enabled |
+| DIP switches | Whether DIP SW3–SW5 are applied to the keymap ([usage.md](usage.md#dip-switches-sw3sw5-via-enabled-build)). A change takes effect from the next start-up | Enabled |
 | Reset settings | A button. See "Resetting the settings to the initial state" below | — |
 
 - Settings are saved at the moment you change them.
@@ -185,7 +186,9 @@ The 2 bytes of `VIA_EEPROM_CUSTOM_CONFIG_SIZE 2` are used in `hhkb_hybrid.c` as 
 | Upper 4 bits of byte 0 | EEPROM layout version number `HHKB_VIA_LAYOUT_VERSION` (1 or greater. Currently 2) |
 | bit0 of byte 0 | **Disable** switching the JIS/US correction with Ctrl+Alt+Shift+J |
 | bit1 of byte 0 | **Disable** the stock-compatible Bluetooth key operations |
-| Byte 1 | Auto-sleep code (0 = 30 minutes, 1 = 1 minute, 2 = 5 minutes, 3 = 10 minutes, 4 = 60 minutes. Out of range means 30 minutes) |
+| bit2 of byte 0 | **Disable** applying DIP SW3–SW5 to the keymap |
+| Lower 4 bits of byte 1 | Auto-sleep code (0 = 30 minutes, 1 = 1 minute, 2 = 5 minutes, 3 = 10 minutes, 4 = 60 minutes. Out of range means 30 minutes) |
+| bit4–bit6 of byte 1 | The state of DIP SW3 / SW4 / SW5 already applied to the keymap (1 = ON) |
 
 - The VIA magic is made from the QMK build date and time, but `tools/build.sh` fixes the date and time with `SKIP_VERSION=1`. Therefore the VIA settings remain even if you flash a version with the same layout again.
 - In exchange, when you make **a change that alters the EEPROM layout** (the number of layers, `VIA_EEPROM_CUSTOM_CONFIG_SIZE`, a change in the eeconfig size caused by updating QMK itself, and so on), increase `HHKB_VIA_LAYOUT_VERSION` in `hhkb_hybrid.c` by 1. If the version number does not match at startup (`via_init_kb()`), the keymap, macros and keyboard settings are initialized. If you forget to increase it, the old data is read at shifted positions.

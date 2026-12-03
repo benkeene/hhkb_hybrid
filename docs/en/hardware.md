@@ -78,6 +78,7 @@ Behavior of the bootloader when the boot check fails:
 - **PC5** (Low=pressed): power button. Long press for 2 seconds to turn off
 - **PC13** (Low=on USB power): VBUS detection
 - **PC4** (Low=DIP SW6 ON): disable auto-sleep
+- **PA5 / PA6 / PA7** (Low=DIP SW3 / SW4 / SW5 ON): read at start-up by the VIA-enabled build and applied to the keymap ([usage.md](usage.md#dip-switches-sw3sw5-via-enabled-build)). SW1 / SW2 are PA3 / PA4 (QMK does not read them). As in the stock firmware, no internal pull-up is used
 - Off/sleep is the **STOP mode** of the STM32. Wake-up is only on the falling edge of PC5 (button) / PC13 (USB). LPTIM1 (LSI, about 2 seconds) wakes it periodically to refresh the IWDG
 - On wake-up it performs `NVIC_SystemReset` (software reset). This is not an IWDG reset, so it does not fall into the update mode
 - Clock while running: 32 MHz on USB power (PLL. Required for USB). 4 MHz on battery power (HSI16 ÷4), with Sleep between key scans (the stock firmware also runs at 4 MHz on battery power. Build option `HHKB_LOW_POWER`, [usage.md](usage.md#low-power-operation-on-battery-power))

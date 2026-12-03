@@ -188,6 +188,20 @@
           ]
         },
         {
+          "label": "DIP switches",
+          "content": [
+            {
+              "label": "Apply DIP SW3-SW5 to the keymap (at start-up, only the keys of a switch that was changed are rewritten on layers 0 / 1. SW3: Delete key becomes BS, SW4: left <> becomes Fn, SW5: swap Alt and <>). A change takes effect from the next start-up",
+              "type": "toggle",
+              "content": [
+                "id_hhkb_dip",
+                0,
+                6
+              ]
+            }
+          ]
+        },
+        {
           "label": "Reset settings",
           "content": [
             {

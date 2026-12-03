@@ -99,6 +99,16 @@ MENUS = [
                 ],
             },
             {
+                "label": T("DIP スイッチ", "DIP switches"),
+                "content": [
+                    {
+                        "label": T("DIP SW3〜SW5 をキーマップに反映する（起動時に、切り替えたスイッチのキーだけをレイヤー 0 / 1 で書き換える。SW3: Delete キーを BS に、SW4: 左 ◇ を Fn に、SW5: Alt と ◇ を入れ替え）。変更は次の起動から有効", "Apply DIP SW3-SW5 to the keymap (at start-up, only the keys of a switch that was changed are rewritten on layers 0 / 1. SW3: Delete key becomes BS, SW4: left <> becomes Fn, SW5: swap Alt and <>). A change takes effect from the next start-up"),
+                        "type": "toggle",
+                        "content": ["id_hhkb_dip", 0, 6],
+                    },
+                ],
+            },
+            {
                 "label": T("設定の初期化", "Reset settings"),
                 "content": [
                     {

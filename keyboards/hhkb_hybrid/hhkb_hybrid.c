@@ -336,12 +336,17 @@ static void pairing_delete_slot(uint8_t slot) {
 static void apply_autosleep(void);
 #endif
 
+#ifdef VIA_ENABLE
+static void dip_apply(void);
+#endif
+
 void keyboard_post_init_kb(void) {
     bt_driver.send_raw_hid = chibios_driver.send_raw_hid;
     led_indicator_init();
     power_init();
 #ifdef VIA_ENABLE
     apply_autosleep(); /* VIA setting; runs after via_init() and eeconfig init */
+    dip_apply();       /* DIP SW3..SW5 -> keymap, only when a switch has changed */
 #endif
     int8_t saved = power_load_last_slot();
     if (saved >= 0) {
@@ -456,7 +461,9 @@ static void jis_toggle(void) {
 /* VIA custom config (VIA_EEPROM_CUSTOM_CONFIG_SIZE 2, keymaps/via/config.h):
      byte 0: high nibble = VIA EEPROM layout version,
              bit 0 = Ctrl+Alt+Shift+J disabled, bit 1 = stock BT key combos disabled
-     byte 1: auto-sleep code (index into autosleep_minutes, 0 = 30 min)
+             bit 2 = DIP SW3..SW5 handling disabled
+     byte 1: low nibble = auto-sleep code (index into autosleep_minutes, 0 = 30 min),
+             bits 4..6 = the DIP SW3 / SW4 / SW5 state already applied to the keymap
    Every default is 0, so a formatted EEPROM reads as the defaults plus a
    version mismatch (VIA reset). */
 #define HHKB_VIA_LAYOUT_VERSION 2 /* bump when the VIA EEPROM layout changes (layer count, config size, ...) */
@@ -464,6 +471,9 @@ static void jis_toggle(void) {
 #define VIA_CFG_AUTOSLEEP       1
 #define VIA_CFG_COMBO_OFF       0x01
 #define VIA_CFG_STOCK_KEYS_OFF  0x02
+#define VIA_CFG_DIP_OFF         0x04
+#define VIA_CFG_AUTOSLEEP_MASK  0x0F
+#define VIA_CFG_DIP_SEEN_SHIFT  4
 
 /* Auto-sleep code -> minutes. The EEPROM keeps the code (0 = 30 min, so an erased
    byte is the default); VIA gets and sets minutes, because its dropdown treats an
@@ -491,11 +501,82 @@ static void via_cfg_defaults(void) {
 }
 
 static void apply_autosleep(void) {
-    uint8_t code = via_cfg_read(VIA_CFG_AUTOSLEEP);
+    uint8_t code = via_cfg_read(VIA_CFG_AUTOSLEEP) & VIA_CFG_AUTOSLEEP_MASK;
     if (code >= ARRAY_SIZE(autosleep_minutes)) {
         code = 0;
     }
     power_set_autosleep_timeout((uint32_t)autosleep_minutes[code] * 60000U);
+}
+
+/* DIP SW3..SW5, handled like the stock firmware (docs/reverse-engineering/
+   stm32-analysis.md): the switches are read at start-up only, and when one has
+   changed since the state recorded in the EEPROM, specific keys of layers 0
+   and 1 are rewritten in the VIA keymap. Nothing is applied while typing, and
+   keys on other positions are never touched.
+     SW3: the Delete key (above Return) becomes Backspace (ON) or Delete (OFF)
+     SW4: the left <> key becomes Fn (ON) or goes back to <> (OFF); with SW5 ON
+          this is the left Alt key, which then carries the <> function
+     SW5: swaps the left Alt / left <> keys and the right <> / right Alt keys
+   The recorded state starts as all OFF (erased EEPROM, VIA reset), so the
+   initial keymap is rewritten once to match the switches. SW1 / SW2 (the stock
+   HHK / Win / Mac keymaps) are not handled. PA5..PA7 are active low with
+   pull-ups on the board; the stock firmware also reads them without an
+   internal pull. */
+#define DIP_SW3_PIN A5
+#define DIP_SW4_PIN A6
+#define DIP_SW5_PIN A7
+#define DIP_SW3     0x01
+#define DIP_SW4     0x02
+#define DIP_SW5     0x04
+/* matrix positions (keyboard.json) */
+#define DIP_KEY_DELETE_ROW 2
+#define DIP_KEY_DELETE_COL 13
+#define DIP_KEY_BOTTOM_ROW 0
+#define DIP_KEY_LALT_COL   3
+#define DIP_KEY_LGUI_COL   4
+#define DIP_KEY_RGUI_COL   10
+#define DIP_KEY_RALT_COL   13
+
+static uint8_t dip_read(void) {
+    gpio_set_pin_input(DIP_SW3_PIN);
+    gpio_set_pin_input(DIP_SW4_PIN);
+    gpio_set_pin_input(DIP_SW5_PIN);
+    return (gpio_read_pin(DIP_SW3_PIN) ? 0 : DIP_SW3) | (gpio_read_pin(DIP_SW4_PIN) ? 0 : DIP_SW4) | (gpio_read_pin(DIP_SW5_PIN) ? 0 : DIP_SW5);
+}
+
+static void dip_swap_keys(uint8_t col_a, uint8_t col_b) {
+    for (uint8_t layer = 0; layer < 2; layer++) {
+        uint16_t a = dynamic_keymap_get_keycode(layer, DIP_KEY_BOTTOM_ROW, col_a);
+        uint16_t b = dynamic_keymap_get_keycode(layer, DIP_KEY_BOTTOM_ROW, col_b);
+        dynamic_keymap_set_keycode(layer, DIP_KEY_BOTTOM_ROW, col_a, b);
+        dynamic_keymap_set_keycode(layer, DIP_KEY_BOTTOM_ROW, col_b, a);
+    }
+}
+
+static void dip_apply(void) {
+    if (via_cfg_read(VIA_CFG_FLAGS) & VIA_CFG_DIP_OFF) {
+        return;
+    }
+    uint8_t stored  = via_cfg_read(VIA_CFG_AUTOSLEEP);
+    uint8_t seen    = (stored >> VIA_CFG_DIP_SEEN_SHIFT) & (DIP_SW3 | DIP_SW4 | DIP_SW5);
+    uint8_t now     = dip_read();
+    uint8_t changed = seen ^ now;
+    if (!changed) {
+        return; /* the usual case: nothing is written */
+    }
+    if (changed & DIP_SW5) {
+        dip_swap_keys(DIP_KEY_LALT_COL, DIP_KEY_LGUI_COL);
+        dip_swap_keys(DIP_KEY_RGUI_COL, DIP_KEY_RALT_COL);
+    }
+    if (changed & DIP_SW3) {
+        dynamic_keymap_set_keycode(0, DIP_KEY_DELETE_ROW, DIP_KEY_DELETE_COL, (now & DIP_SW3) ? KC_BSPC : KC_DEL);
+    }
+    if (changed & DIP_SW4) {
+        uint8_t col = (now & DIP_SW5) ? DIP_KEY_LALT_COL : DIP_KEY_LGUI_COL;
+        dynamic_keymap_set_keycode(0, DIP_KEY_BOTTOM_ROW, col, (now & DIP_SW4) ? MO(1) : KC_LGUI);
+        dynamic_keymap_set_keycode(1, DIP_KEY_BOTTOM_ROW, col, (now & DIP_SW4) ? MO(1) : KC_TRNS);
+    }
+    via_cfg_write(VIA_CFG_AUTOSLEEP, (stored & ~((DIP_SW3 | DIP_SW4 | DIP_SW5) << VIA_CFG_DIP_SEEN_SHIFT)) | (now << VIA_CFG_DIP_SEEN_SHIFT));
 }
 
 /* QMK's VIA magic is derived only from the build date, which SKIP_VERSION fixes,
@@ -525,6 +606,7 @@ enum hhkb_via_value_id {
     id_hhkb_autosleep    = 3,
     id_hhkb_stock_combos = 4,
     id_hhkb_reset        = 5, /* button */
+    id_hhkb_dip          = 6,
 };
 
 /* "Reset settings" button: reset the EEPROM like EE_CLR, but only after the VIA
@@ -548,12 +630,15 @@ static bool hhkb_via_get(uint8_t id, uint8_t *value) {
             return true;
 #    endif
         case id_hhkb_autosleep: {
-            uint8_t code = via_cfg_read(VIA_CFG_AUTOSLEEP);
+            uint8_t code = via_cfg_read(VIA_CFG_AUTOSLEEP) & VIA_CFG_AUTOSLEEP_MASK;
             *value       = autosleep_minutes[code < ARRAY_SIZE(autosleep_minutes) ? code : 0];
             return true;
         }
         case id_hhkb_stock_combos:
             *value = !(via_cfg_read(VIA_CFG_FLAGS) & VIA_CFG_STOCK_KEYS_OFF);
+            return true;
+        case id_hhkb_dip:
+            *value = !(via_cfg_read(VIA_CFG_FLAGS) & VIA_CFG_DIP_OFF);
             return true;
     }
     return false;
@@ -574,7 +659,7 @@ static bool hhkb_via_set(uint8_t id, uint8_t value) {
         case id_hhkb_autosleep:
             for (uint8_t code = 0; code < ARRAY_SIZE(autosleep_minutes); code++) {
                 if (autosleep_minutes[code] == value) {
-                    via_cfg_write(VIA_CFG_AUTOSLEEP, code);
+                    via_cfg_write(VIA_CFG_AUTOSLEEP, (via_cfg_read(VIA_CFG_AUTOSLEEP) & ~VIA_CFG_AUTOSLEEP_MASK) | code);
                     apply_autosleep();
                     break;
                 }
@@ -582,6 +667,9 @@ static bool hhkb_via_set(uint8_t id, uint8_t value) {
             return true; /* minutes not in the list are ignored */
         case id_hhkb_stock_combos:
             via_cfg_set_flag(VIA_CFG_STOCK_KEYS_OFF, !value);
+            return true;
+        case id_hhkb_dip:
+            via_cfg_set_flag(VIA_CFG_DIP_OFF, !value); /* takes effect at the next start-up */
             return true;
         case id_hhkb_reset:
             via_reset_pending = true;

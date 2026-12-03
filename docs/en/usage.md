@@ -17,7 +17,24 @@ This describes how to operate the keyboard after flashing the QMK from this repo
 | Shift row | `N`→Keypad `+`, `M`→Keypad `-`, `,`→End, `.`→Page Down, `/`→↓ |
 
 - The initial layout of the VIA-enabled build is the same (you can change it with VIA).
-- Of the DIP switches on the back of the keyboard, **SW6 (disable auto-sleep) is the only one** QMK reads. SW1–SW5 (the stock key layout modes and so on) are ignored, and the layout is fixed to the table above.
+- Of the DIP switches on the back of the keyboard, **SW1 and SW2 (the stock HHK / Win / Mac modes) are ignored**. SW6 disables auto-sleep ("Power and auto-sleep" below). SW3–SW5 are applied to the keymap in the VIA-enabled build as described in "DIP switches SW3–SW5" below. In the default build they are ignored, and the layout is fixed to the table above.
+
+### DIP switches SW3–SW5 (VIA-enabled build)
+
+This works the same way as the stock firmware. The switches are read **only at start-up**. If a switch has been changed since the previous start-up, only the keys that belong to that switch are rewritten on layers 0 / 1 of the VIA keymap. Nothing is converted while typing, and keys at other positions are not touched.
+
+| Switch | When turned ON | When turned back OFF |
+|---|---|---|
+| SW3 | The key above Return (layer 0) becomes Backspace | The same key becomes Delete |
+| SW4 | The left ◇ key becomes Fn (layers 0 / 1) | It goes back to left ◇ (transparent on layer 1) |
+| SW5 | Swaps left Alt with left ◇, and right ◇ with right Alt (layers 0 / 1) | Swaps them again, back to before |
+
+- After changing a switch, restart the keyboard to apply it. Without batteries, unplug and replug the USB cable. With batteries installed and the power on, the keyboard keeps running when the cable is unplugged, so cycle the power with the power button.
+- **In the initial layout the key above Return is Backspace whatever SW3 is.** SW3 takes effect when you change it (OFF makes it Delete, back to ON makes it Backspace).
+- SW5 is a swap, so if you have assigned other keys to those positions in VIA, the keys you assigned are swapped. SW3 / SW4 overwrite with fixed keys.
+- When both SW4 and SW5 are ON, the left Alt key (the key that has the ◇ role) becomes Fn, as with the stock firmware.
+- The recorded switch state is "all OFF" in the initial state (right after the EEPROM is erased, or after "Reset settings" in VIA). Therefore, at the first start-up after updating from a version without this feature, or after a reset, the keys of the switches that are ON are rewritten once.
+- Turning OFF "DIP switches" in the HHKB menu of VIA stops the switches from being read ([via.md](via.md)).
 
 ## Output (USB / Bluetooth)
 
