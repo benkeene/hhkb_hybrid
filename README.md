@@ -7,7 +7,9 @@
 This project **replaces** the stock firmware of the HHKB Professional HYBRID (US layout, `PD-KB800` series, USB `04fe:0021`) **with QMK**. It runs QMK by rewriting, over HID, only the same range that a stock update rewrites (the 64 KiB STM32 application area), and it is built on the premise that you can go back to the stock firmware **without disassembly**.  
 The goal is that anyone can reproduce the identical firmware from this one repository (QMK itself is pinned to a specific commit).  
 
-> ⚠️ This entire project was created using generative AI. As of 2026/09/19, `Claude Opus 5` and `DeepSeek V4.1 Flash` are used.  
+> ⚠️ This entire project was created using generative AI.  
+> - **Original project** ([l3tnun/hhkb_hybrid](https://github.com/l3tnun/hhkb_hybrid)): as of 2026/09/19, `Claude Opus 5` and `DeepSeek V4.1 Flash` are used.  
+> - **Work added in this fork** (the English documentation, flashing from macOS, and the firmware and tool additions from 2026/11 onward): `Claude Fable 5.2`.  
 
 > ⚠️ **Unofficial, at your own risk — you must not contact the manufacturer (PFU/HHKB).**  
 > This is a modification that is not official PFU/HHKB. **From the moment you flash** the firmware in this repository (either `default` or `via`), **the manufacturer's warranty no longer applies**.  
