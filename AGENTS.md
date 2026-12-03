@@ -1,94 +1,96 @@
-# AI エージェント向けの運用ルール
+# Operating rules for AI agents
 
-このリポジトリで作業する AI エージェント（Claude Code など）が守るルールです。人間向けの手順は `README.md` と `docs/`（英語。日本語訳は `docs/ja/`）にあります。**作業の前に `docs/quickstart.md` と、作業内容に応じた docs を読んでください。**
+> English | [日本語](docs/ja/AGENTS.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
-## 必要なときだけ読む資料
+These are the rules that AI agents (Claude Code and others) working in this repository must follow. The procedures for people are in `README.md` and `docs/` (English; the Japanese translation is in `docs/ja/`). **Before you start, read `docs/quickstart.md` and the docs that match your task.**
 
-このファイルには常に守るルールだけを書いています。次の資料は、該当する作業のときだけ読んでください（すべてを読み込まない）。一覧は [docs/agents/README.md](docs/agents/README.md)。
+## Material to read only when needed
 
-- 他のプロジェクト（DMK、QMK など）のコードや情報を参照・流用するとき、新しいソースファイルを追加するとき: [docs/agents/licensing.md](docs/agents/licensing.md)
-- コミット、push、プルリクエストの前: [docs/agents/contributing.md](docs/agents/contributing.md)（プルリクエストをエージェントの判断で作成しない）
-- `keyboards/hhkb_hybrid/` のファームウェアを変更するとき: [docs/agents/firmware-rules.md](docs/agents/firmware-rules.md)
+This file holds only the rules that always apply. Read the following only for the matching kind of work (do not load all of it). The index is [docs/agents/README.md](docs/agents/README.md).
 
-## 実機・ハードウェアに関わる操作
+- When referring to or reusing code or information from other projects (DMK, QMK and so on), or adding a new source file: [docs/agents/licensing.md](docs/agents/licensing.md)
+- Before a commit, a push or a pull request: [docs/agents/contributing.md](docs/agents/contributing.md) (never open a pull request on the agent's own judgment)
+- When changing the firmware in `keyboards/hhkb_hybrid/`: [docs/agents/firmware-rules.md](docs/agents/firmware-rules.md)
 
-### ユーザーの明示的な承認が必要な操作
+## Operations that involve the real device or hardware
 
-次の操作は、**実行の直前に対象と内容をユーザーに示し、明示的な承認を得てから**行います。以前の承認は流用しません。
+### Operations that need the user's explicit approval
 
-- `tools/flash.py` による書き込み（`--list` と `--dry-run` 以外のすべて）
-- キーボードの hidraw（macOS では libhidapi で開く HID インターフェース）への書き込み全般（`AA AA E0` / `AA AA F0` などの更新コマンド、VIA の設定を変えるコマンド）
-- DFU 関連の操作（`dfu-util` など）
+Do the following only **after showing the user the target and the content immediately before running it, and receiving explicit approval**. Do not reuse an earlier approval.
 
-### 承認なしで行ってよい読み取り専用の操作
+- Writing with `tools/flash.py` (everything except `--list` and `--dry-run`)
+- Any write to the keyboard's hidraw (on macOS, the HID interface opened through libhidapi): update commands such as `AA AA E0` / `AA AA F0`, and commands that change VIA settings
+- DFU-related operations (`dfu-util` and so on)
 
-- `python3 tools/flash.py --list`、`python3 tools/flash.py --dry-run <HFB>`
-- `python3 tools/flash.py --preflight <HFB>`（書き込み前の安全確認。QMK が動いているときだけ VIA の `0x01` を 1 回送る）
-- `python3 tools/hid_clients.py`（macOS。キーボードを開いているソフトを I/O レジストリから調べるだけ。表示されたコマンドでソフトを止めるのはユーザーに依頼する）
-- `lsusb`、sysfs（`/sys/class/hidraw/*/device/uevent`、`report_descriptor` など）の閲覧
-- カーネルログの閲覧（`journalctl -k`）
-- `docs/via.md` の "Checking the running firmware (no writes)"（日本語訳は `docs/ja/via.md` の「動作中のファームを確認する（書き込みなし）」）にある VIA の読み出しコマンド（`0x01` / `0x11` / `0x04` / `0x08` だけ）
+### Read-only operations allowed without approval
 
-### 書き込み前の必須チェック
+- `python3 tools/flash.py --list`, `python3 tools/flash.py --dry-run <HFB>`
+- `python3 tools/flash.py --preflight <HFB>` (the safety check before a write. It sends VIA's `0x01` once, only while QMK is running)
+- `python3 tools/hid_clients.py` (macOS. It only looks up, in the I/O Registry, which programs have the keyboard open. Ask the user to stop a program with the command it prints)
+- Viewing `lsusb` and sysfs (`/sys/class/hidraw/*/device/uevent`, `report_descriptor` and so on)
+- Viewing the kernel log (`journalctl -k`)
+- The VIA read commands in "Checking the running firmware (no writes)" of `docs/via.md` (only `0x01` / `0x11` / `0x04` / `0x08`)
 
-1. 接続されている HHKB が **1 台だけ**であること（`--list`）
-2. `docs/device-state.md` に従い、状態（純正 FW / 更新モード / QMK）と `FLASH TARGET` を特定し、ユーザーに提示すること。純正 FW と更新モードは USB 上で区別できないので、キー入力が効くかをユーザーに確認すること
-3. HFB が意図したものであること。どのファイルを書き込むかをユーザーに確認し、`--dry-run` で次を確かめる
+### Mandatory checks before a write
+
+1. **Exactly one** HHKB is connected (`--list`)
+2. Following `docs/device-state.md`, identify the state (stock firmware / update mode / QMK) and the `FLASH TARGET`, and show them to the user. The stock firmware and the update mode cannot be told apart over USB, so ask the user whether key input works
+3. The HFB is the intended one. Confirm with the user which file to write, and check the following with `--dry-run`
    - `match=True`
-   - `hfb_kind=QMK`（QMK の HFB）または `hfb_kind=stock (no QMK)`（純正 HFB）が意図どおり
-   - 純正 HFB なら `sha256sum` が `635b995eb5a15aa50c2cedc60da7d8998fcca8285a09d41d984c07fffcaf9d43`（`header_word=0x11a3`）
-   - QMK の HFB は、出どころが不明（版の分からない既存ファイルなど）なら `qmk_to_hfb.py` で変換し直す（`template ... (sha256 ok)` を確認）
-4. ユーザーに VIA のページを閉じてもらったこと。書き込むキーボードが、この PC と Bluetooth でペアリングされていないことをユーザーに確認すること（転送が止まる原因になる。`docs/troubleshooting.md`）
-5. `--resume` は更新モードのときだけ使うこと
-6. macOS（`hidapi`）では、`--preflight <HFB>` が `preflight passed` で終わること。QMK の HFB は、復元リハーサル（その PC から純正 HFB を書き込み、ユーザーが `--confirm-restore` で確認）が済むまで書き込めない（`docs/flashing.md`）
+   - `hfb_kind=QMK` (a QMK HFB) or `hfb_kind=stock (no QMK)` (the stock HFB), as intended
+   - For the stock HFB, `sha256sum` is `635b995eb5a15aa50c2cedc60da7d8998fcca8285a09d41d984c07fffcaf9d43` (`header_word=0x11a3`)
+   - If the origin of a QMK HFB is unknown (an existing file of unknown version, for example), convert it again with `qmk_to_hfb.py` (check `template ... (sha256 ok)`)
+4. The user has closed the VIA page. Confirm with the user that the keyboard to be written is not paired with this computer over Bluetooth (it can stall the transfer; `docs/troubleshooting.md`)
+5. Use `--resume` only in the update mode
+6. On macOS (`hidapi`), `--preflight <HFB>` ends with `preflight passed`. A QMK HFB cannot be written until the restore rehearsal is done (writing the stock HFB from that computer, confirmed by the user with `--confirm-restore`) (`docs/flashing.md`)
 
-### 禁止事項
+### Prohibited
 
-- `--allow-crc-mismatch` や `--allow-unknown-template` を使うこと
-- `local/restore_rehearsal.json` を作成・編集する、`flash.py` の安全確認を書き換えるなど、復元リハーサルや安全確認を回避すること
-- `FLASH TARGET` 以外の hidraw に書き込むこと、候補の hidraw を総当たりで試すこと
-- 書き込みを途中で中断すること
-- 複数の HHKB が接続された状態で書き込むこと
-- USB に `04fe:0021` が見えている状態で DFU（分解）を提案すること。更新モードで認識されている限り、`--resume` で復旧できます
-- USB エラー（`-71`）を理由に DFU を提案すること。抜き差しで回復する既知の現象です（`docs/troubleshooting.md`）
+- Using `--allow-crc-mismatch` or `--allow-unknown-template`
+- Bypassing the restore rehearsal or the safety checks, for example by creating or editing `local/restore_rehearsal.json` or by rewriting the safety checks of `flash.py`
+- Writing to a hidraw other than the `FLASH TARGET`, or trying the candidate hidraw devices one after another
+- Interrupting a write partway
+- Writing while more than one HHKB is connected
+- Proposing DFU (disassembly) while `04fe:0021` is visible on USB. As long as the keyboard is recognized in the update mode, it can be recovered with `--resume`
+- Proposing DFU because of a USB error (`-71`). It is a known symptom that unplugging and replugging cures (`docs/troubleshooting.md`)
 
-### 書き込みの実行方法
+### How to run a write
 
-- 書き込みは約 3 分かかる。**コマンドのタイムアウトを 600 秒以上にするか、バックグラウンドで実行して出力を監視する。** 既定のタイムアウト（例：2 分）で実行すると転送の途中で強制終了され、「途中で中断」と同じことになる。
-- `--device` は省略できるが、常に `--list` で確認した `FLASH TARGET` を明示する。
-- 実行中は出力を見続ける。`unplug and replug the USB cable` と表示されたら、**すぐに**ユーザーへ USB ケーブルの抜き差しを依頼する（既定で 180 秒待つ）。
-- 実行中に別の `flash.py` を起動しない。
-- `done` の後、再起動を待ってから `--list` で結果を確認し、ユーザーにキー入力の確認を依頼する。
+- A write takes about 3 minutes. **Set the command timeout to 600 seconds or more, or run it in the background and watch the output.** With a default timeout (2 minutes, for example) the command is killed in the middle of the transfer, which is the same as interrupting it partway.
+- `--device` may be omitted, but always give the `FLASH TARGET` confirmed with `--list` explicitly.
+- Keep watching the output while it runs. When `unplug and replug the USB cable` appears, ask the user **immediately** to unplug and replug the USB cable (it waits 180 seconds by default).
+- Do not start another `flash.py` while one is running.
+- After `done`, wait for the restart, check the result with `--list`, and ask the user to confirm key input.
 
-### システム設定の変更
+### Changes to system settings
 
-udev ルールの作成（`/etc/udev/rules.d`、`sudo udevadm`）、docker グループへの追加など、`sudo` が必要な操作やシステム設定の変更は、内容をユーザーに示して依頼する（エージェントが勝手に実行しない）。
+For operations that need `sudo` or change system settings, such as creating udev rules (`/etc/udev/rules.d`, `sudo udevadm`) or adding the user to the docker group, show the user the content and ask them to do it (the agent does not run them on its own).
 
-### 人間にしかできない操作
+### Operations only a person can do
 
-USB ケーブルの抜き差し、bootmagic（Esc を押しながら接続）、電源ボタン、電池の着脱、キー入力の確認、`python3 tools/flash.py --confirm-restore` の実行は、ユーザーに具体的に依頼して結果を待ちます。実行したと推測して先に進まないでください。
+Unplugging and replugging the USB cable, bootmagic (connecting while holding Esc), the power button, inserting and removing batteries, confirming key input, and running `python3 tools/flash.py --confirm-restore`: ask the user for these specifically and wait for the result. Do not go on by assuming they were done.
 
-### 失敗したとき
+### When something fails
 
-`docs/troubleshooting.md` の表に従います。キーボードが更新モードに残っていれば、ユーザーの承認を得て `--resume` で書き込み直します。
+Follow the table in `docs/troubleshooting.md`. If the keyboard remains in the update mode, write again with `--resume` after getting the user's approval.
 
 ### DFU
 
-DFU モード（基板の R6/R85 ショート）は物理的な分解が必要でリスクを伴います。入る回数を最小限にし、HID 経由（E0/E1/E2/E3）で完結させてください。DFU は切り分けや最終手段に限ります。
+The DFU mode (shorting R6/R85 on the board) needs physical disassembly and carries risk. Keep the number of times it is entered to a minimum, and complete the work over HID (E0/E1/E2/E3). DFU is limited to isolating a problem or to a last resort.
 
-## リポジトリの変更
+## Changes to the repository
 
-- `.hfb`、`.bin`、`local/` の中身をコミットしない、配布しない（PFU 製バイナリを含むため）。
-- `qmk_firmware` submodule のコミットや、`tools/build.sh` のビルドイメージのダイジェストを、ユーザーの指示なしに変更しない。
-- ビルドはリポジトリのルートで `./tools/build.sh [keymap] [オプション]` を使う。`qmk compile` を直接使う場合は、先に `build.sh` で定義をコピーする。
-- EEPROM に関わる変更をしたら `python3 tools/check_eeprom_refs.py <bin>` で `result: OK` を確認する。
-- VIA 対応版で EEPROM の配置を変えたら（レイヤー数、`VIA_EEPROM_CUSTOM_CONFIG_SIZE` など）、`hhkb_hybrid.c` の `HHKB_VIA_LAYOUT_VERSION` を上げる。
-- VIA の独自キーコードは末尾に追加するだけにする（並べ替え・削除をしない）。VIA の定義を変えたら `python3 tools/gen_via_json.py` で再生成してコミットする。ドロップダウンの選択肢に値 0 を使わない。
-- 詳細は `docs/via.md` の "Notes for maintainers and developers"（日本語訳は `docs/ja/via.md` の「保守・開発者向けメモ」）。
+- Do not commit or distribute `.hfb` or `.bin` files or the contents of `local/` (they contain PFU binaries).
+- Do not change the commit of the `qmk_firmware` submodule, or the digest of the build image in `tools/build.sh`, without an instruction from the user.
+- Build with `./tools/build.sh [keymap] [options]` at the root of the repository. To use `qmk compile` directly, first copy the definition with `build.sh`.
+- After a change that involves the EEPROM, confirm `result: OK` with `python3 tools/check_eeprom_refs.py <bin>`.
+- If the EEPROM layout of the VIA-enabled build changes (the number of layers, `VIA_EEPROM_CUSTOM_CONFIG_SIZE` and so on), raise `HHKB_VIA_LAYOUT_VERSION` in `hhkb_hybrid.c`.
+- Only append VIA custom keycodes at the end (do not reorder or delete them). After changing the VIA definition, regenerate it with `python3 tools/gen_via_json.py` and commit it. Do not use the value 0 for a dropdown option.
+- Details are in "Notes for maintainers and developers" of `docs/via.md`.
 
-## ドキュメント
+## Documentation
 
-- `README.md` と `docs/` は、それだけで初見の人が環境構築・ビルド・状態確認・書き込み・復旧をできるように書く。
-- 英語（`README.md` と `docs/`）を正とする。`docs/ja/` はその日本語訳（`docs/ja/README.md` が日本語の README）で、英語版を変更したら同じ変更で日本語訳も更新する。内容が食い違う場合は英語版に従う。
-- 作業計画や作業ログ（`PLAN.md` など）をリポジトリに残さない。残すべき情報は `README.md` や `docs/` に書く。
-- ユーザー名、ホームディレクトリのパス、デバイスのシリアル番号など、個人や特定の環境に固有の情報を書かない。
+- Write `README.md` and `docs/` so that a first-time reader can, from them alone, set up the environment, build, check the state, flash and recover.
+- English (`README.md`, `docs/` and this file) is authoritative. `docs/ja/` is the Japanese translation (`docs/ja/README.md` is the Japanese README, `docs/ja/AGENTS.md` the translation of this file); when the English changes, update the Japanese in the same change. If the two disagree, follow the English.
+- Do not leave work plans or work logs (`PLAN.md` and so on) in the repository. Write information worth keeping in `README.md` or `docs/`.
+- Do not write information specific to a person or an environment, such as user names, home directory paths or device serial numbers.

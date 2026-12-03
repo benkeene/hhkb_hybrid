@@ -12,6 +12,6 @@ them all.
 | [firmware-rules.md](firmware-rules.md) | Before changing firmware under `keyboards/hhkb_hybrid/`, especially anything that touches the EEPROM, timing-sensitive code, or the build options |
 
 Keep these files short and factual. They are rules and references, not plans or
-work logs (see "ドキュメント" in `AGENTS.md`). When a rule changes, edit the file
+work logs (see "Documentation" in `AGENTS.md`). When a rule changes, edit the file
 that owns it instead of adding a new one. Do not write user names, home paths
 or serial numbers here.

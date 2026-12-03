@@ -39,7 +39,7 @@ HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の�
 | DFU による復旧（分解が必要な最終手段） | [docs/ja/recovery.md](recovery.md) |
 | ハードウェア・EEPROM | [docs/ja/hardware.md](hardware.md) |
 | 解析記録 | [docs/ja/reverse-engineering/](reverse-engineering/README.md) |
-| AI エージェント向けの運用ルール | [AGENTS.md](../../AGENTS.md) |
+| AI エージェント向けの運用ルール | [AGENTS.md](AGENTS.md)（[英語版](../../AGENTS.md)が正） |
 
 ## 現状（動作確認済み）
 
