@@ -2,6 +2,14 @@
 
 このリポジトリで作業する AI エージェント（Claude Code など）が守るルールです。人間向けの手順は `README.md` と `docs/` にあります。**作業の前に `docs/quickstart.md` と、作業内容に応じた docs を読んでください。**
 
+## 必要なときだけ読む資料
+
+このファイルには常に守るルールだけを書いています。次の資料は、該当する作業のときだけ読んでください（すべてを読み込まない）。一覧は [docs/agents/README.md](docs/agents/README.md)。
+
+- 他のプロジェクト（DMK、QMK など）のコードや情報を参照・流用するとき、新しいソースファイルを追加するとき: [docs/agents/licensing.md](docs/agents/licensing.md)
+- コミット、push、プルリクエストの前: [docs/agents/contributing.md](docs/agents/contributing.md)（プルリクエストをエージェントの判断で作成しない）
+- `keyboards/hhkb_hybrid/` のファームウェアを変更するとき: [docs/agents/firmware-rules.md](docs/agents/firmware-rules.md)
+
 ## 実機・ハードウェアに関わる操作
 
 ### ユーザーの明示的な承認が必要な操作
