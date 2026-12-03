@@ -70,12 +70,12 @@ This works the same way as the stock firmware. The switches are read **only at s
 | Operation / state | Behavior |
 |---|---|
 | Long press the power button for 2 seconds | Power off (the orange LED lights and then goes out). Bluetooth is disconnected before stopping (as with the stock firmware, it waits up to 3 seconds for the disconnection) |
-| Short press of the power button (0.1–2 seconds, on battery power) | If connected, the blue LED blinks as many times as the slot number. If the keyboard has given up on reconnecting Bluetooth, it retries the reconnection |
+| Short press of the power button (0.1–2 seconds) | If connected over Bluetooth, the blue LED blinks as many times as the slot number. If the keyboard has given up on reconnecting Bluetooth, it retries the reconnection. Otherwise (no Bluetooth host connected, for example when using USB only) the blue LED flashes quickly twice to show that the keyboard is on |
 | While off, press the power button for 1–10 seconds and release it | The keyboard starts |
 | Connect USB while off | The keyboard starts |
 | No operation for a while | Auto-sleep (30 minutes by default. In the VIA-enabled build it can be changed with VIA). Wake with the power button or by connecting USB |
 | DIP SW6 ON | No auto-sleep. Even if the Bluetooth reconnection fails, the keyboard does not power off, and it reconnects on a key press or a short press of the power button |
-| On USB power | The power button and auto-sleep are disabled |
+| On USB power | Powering off with the power button and auto-sleep are disabled. A short press still works |
 
 - Pressing a key does not wake the keyboard from sleep (same as the stock firmware).
 - The battery level is reported to the Bluetooth host in the same 4 steps as the stock firmware (100/15/5/0 %). Check it in the battery indicator of the OS or similar. It is not shown on the keyboard's LEDs.
@@ -123,6 +123,7 @@ python3 tools/read_sensors.py --csv      # one line per key
 | Blue blinks (about 2.5 times per second) | Pairing mode |
 | Blue blinks (about 5 times per second) | Waiting for registration (stops once registered and connected) |
 | Blue blinks as many times as the slot number | The slot was switched, or a short press of the power button showed the connected slot |
+| Blue flashes quickly twice | A short press of the power button while no Bluetooth host is connected: the keyboard is on (not in the stock firmware) |
 | Blue lights for 1 second | Output was returned to automatic (USB first) |
 | Orange | Power-off operation in progress |
 

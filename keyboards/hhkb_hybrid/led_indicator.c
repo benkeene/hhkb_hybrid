@@ -12,10 +12,12 @@
 #define BLINK_BOND_MS 100 /* 5 Hz, 50% */
 #define COUNT_ON_MS   200
 #define COUNT_OFF_MS  800
+#define FLASH_MS      100 /* led_show_flashes: on and off time */
 
 static led_mode_t mode;
 static uint8_t    count_remaining;
 static bool       count_phase_on;
+static bool       count_fast;
 static uint16_t   phase_timer;
 static bool       blink_on;
 
@@ -48,7 +50,13 @@ void led_set_mode(led_mode_t m) {
     blink_on    = true;
 }
 
+void led_show_flashes(uint8_t count) {
+    led_show_count(count);
+    count_fast = true;
+}
+
 void led_show_count(uint8_t count) {
+    count_fast      = false;
     mode            = LED_MODE_COUNT;
     count_remaining = count;
     count_phase_on  = true;
@@ -99,7 +107,7 @@ void led_indicator_task(void) {
             blink_on    = !blink_on;
         }
     } else if (mode == LED_MODE_COUNT && count_remaining > 0) {
-        uint16_t period = count_phase_on ? COUNT_ON_MS : COUNT_OFF_MS;
+        uint16_t period = count_fast ? FLASH_MS : (count_phase_on ? COUNT_ON_MS : COUNT_OFF_MS);
         if (timer_elapsed(phase_timer) >= period) {
             phase_timer = timer_read();
             if (count_phase_on) {

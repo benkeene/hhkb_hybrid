@@ -316,7 +316,9 @@ static void power_short_press(void) {
     if (bt_phase == BT_PHASE_TRY) {
         bt_try_select_sent = false; /* send select again */
         bt_try_since       = timer_read32();
+        return;
     }
+    led_show_flashes(2); /* not stock: no Bluetooth host, show that the keyboard is on */
 }
 
 /* Stock Fn+Q, then Fn+Ctrl+Del+n: delete the bond on slot n. Afterwards

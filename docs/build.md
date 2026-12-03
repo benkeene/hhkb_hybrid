@@ -83,10 +83,10 @@ python3 tools/qmk_to_hfb.py qmk_firmware/.build/hhkb_hybrid_via.bin local/HHKB80
 
   | Build | sha256 of the `.bin` |
   |---|---|
-  | `./tools/build.sh via` | `4d944c4dc54af8cec94d8e3d316d53efc5ae4d675822966778a8b0fc255ca1dc` |
-  | `./tools/build.sh default` | `68ff8e190d1aa1593d2984c67f2f50e2f62433525e480e0316a88137c8dc6d57` |
-  | `./tools/build.sh via -e HHKB_LOW_POWER=no` | `2b7c8d2967fae3f9d51302885ffdc749b4e21f411c3ae75613e086090b41135c` |
-  | `./tools/build.sh default -e HHKB_LOW_POWER=no` | `f113e9d780b94adc6532a535cccf2d4de5fe210272b8ae04ffb8cae746cb0945` |
+  | `./tools/build.sh via` | `d83573edf29cac7f21e88b4cfa355a645a5ef3e249e9db2944478d6f139d0953` |
+  | `./tools/build.sh default` | `3e6c26241edef5d19f0fc1319677eebdf782c5e9242a98966279dcecf87e6e17` |
+  | `./tools/build.sh via -e HHKB_LOW_POWER=no` | `0a8f9387fee42f1a689360486bffc71a2788988b99a70c76311cd8e06d60ef4d` |
+  | `./tools/build.sh default -e HHKB_LOW_POWER=no` | `4d3290e0e1c6c57d095bbafaac2176a8097ef56fd6eb47c94eac96efc40da809` |
 
 ## Checking EEPROM references
 

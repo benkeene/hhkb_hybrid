@@ -439,17 +439,13 @@ void power_task(bool vbus) {
 #ifdef HHKB_LOW_POWER
     clock_task(vbus);
 #endif
-    if (vbus) {
-        button_was_down  = false;
-        inactivity_start = timer_read32();
-        return;
-    }
-
+    /* On USB power the keyboard cannot be powered off, but a short press still
+       reports (slot blink / "on" flashes), as with the stock firmware. */
     bool down = !gpio_read_pin(PWR_BUTTON_PIN);
     if (down && !button_was_down) {
         button_down_start = timer_read();
     }
-    if (down && timer_elapsed(button_down_start) >= BUTTON_OFF_HOLD_MS) {
+    if (!vbus && down && timer_elapsed(button_down_start) >= BUTTON_OFF_HOLD_MS) {
         gpio_write_pin_high(A9); /* orange: powering off (visible until STOP) */
         enter_off();
     }
@@ -460,6 +456,10 @@ void power_task(bool vbus) {
         }
     }
     button_was_down = down;
+    if (vbus) {
+        inactivity_start = timer_read32();
+        return;
+    }
 
     /* SW6 OFF (PC4 high) enables auto-sleep; SW6 ON (PC4 low) disables it. */
     bool sw6_on = !gpio_read_pin(DIP_SW6_PIN);

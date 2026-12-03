@@ -21,6 +21,8 @@ typedef enum {
 void led_set_mode(led_mode_t mode);
 /* Show a count of blinks once (short press / slot switch: slot number + 1). */
 void led_show_count(uint8_t count);
+/* Show quick flashes once (100 ms on / 100 ms off): not a slot number. */
+void led_show_flashes(uint8_t count);
 /* True while a count or pairing/bond blink is playing (status updates must not override). */
 bool led_is_transient(void);
 /* Timed steady LED0 (USB active window etc.), 0 = clear. */
