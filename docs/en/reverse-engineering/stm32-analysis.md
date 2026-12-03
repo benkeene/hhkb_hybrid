@@ -154,6 +154,46 @@ Check on real hardware (one Type-S unit, A0.48, 2026-12-02; read out with a QMK 
 - Table B (`0x08080700–0x08080CFF`) is rewritten by QMK at its first startup, so this comparison does not show what the stock firmware wrote there.
 - Only one unit and one version (A0.48) were checked. A future stock firmware could still start using these regions, so the regions QMK has used are returned to zero before going back to stock.
 
+### 4-4. Format of the keymap tables, and the DIP switches [confirmed: code disassembly + dumps of one unit / partly unresolved]
+
+This is the basis of `tools/stock_keymap.py` (converting the stock keymap for VIA) and of the DIP SW3–SW5 handling in QMK (2026-12-02, stock application A0.48).
+
+- **One byte per key, 0x80 bytes per layer.** The value is a HID keyboard usage and goes into the report as is (`0x08015B4C`). The exceptions are in the table below.
+- **The index is the stock key number 1..60** (0 and 61..127 are unused). The scan table `0x0801DB68` gives `key number = table[col*8 + row]`. Row / col are the same as the QMK matrix, and the key at position p in `LAYOUT_60_hhkb` (Esc is 0, right Alt is 59) has **key number = 60 − p**.
+- **Four layers per mode.** Table n is 0 = HHK, 1 = Mac, 2 = Win (SW1 / SW2: OFF/OFF and ON/ON = HHK, ON/OFF = Win, OFF/ON = Mac; `0x0801C704`).
+
+  | Layer | Active while | Key codes (table A) | Modifier masks (table B) |
+  |---|---|---|---|
+  | 0 base | no layer key is held | `0x08080000 + n*0x100` | `0x08080700 + n*0x200` |
+  | 1 Fn | code 0x01 / 0x02 is held | `+0x80` | `+0x80` |
+  | 2 | code 0xA5 is held | `0x08081400 + n*0x100` | `+0x100` |
+  | 3 | code 0xA6 is held | `0x08081480 + n*0x100` | `+0x180` |
+
+  The "second half of table A" in 4-1 is layers 2 / 3. If a byte of table B is not 0, that key becomes a combination that "presses the modifiers and then sends the code of table A" (bit0..7 = left Ctrl, left Shift, left Alt, left GUI, right Ctrl, right Shift, right Alt, right GUI). This is why stock input breaks when QMK's VIA data is left in table B.
+- **The tables are the whole effective keymap, not overrides.** Code 0 is "no key" (not transparent). The exceptions are two cases while Fn is held: a key that is right Shift on the base layer and 0 on the Fn layer is right Shift, and a key that is left Ctrl on the base layer is left Ctrl whatever its Fn-layer value (`0x080147C8`–`0x080147E2`).
+- Special codes:
+
+  | Code | Meaning |
+  |---|---|
+  | `0x01` / `0x02` | Fn (layer 1). `0x02` is what SW4 writes |
+  | `0xA5` / `0xA6` | Layer 2 / 3 key |
+  | `0xE0`–`0xE7` | Modifiers (left Ctrl, left Shift, left Alt, left GUI, right Ctrl, right Shift, right Alt, right GUI) |
+  | `0xE8`–`0xED` | Volume down, volume up, mute, eject, brightness down, brightness up (consumer report) |
+  | `0x66` / `0x78` | Power / stop (sent in the consumer report, not as the keyboard usage) |
+  | `0x8A` / `0x8B` | Right ◇ / left ◇ of the HHK mode (sent as the keyboard usages International4 / 5) |
+
+- **Pins of the DIP switches**: SW1–SW5 = PA3–PA7, SW6 = PC4. All are ON when low. They are inputs without an internal pull (`0x080151B0`). Two functions read them, `0x0801C6B0` and the service command at `0x080140A4`, with the same assignment.
+- **When they are read**: only at start-up, on return from power-off / sleep, and on the HID mode-change command. While typing, only SW6 is read.
+- **SW3–SW5 are written into the stored table** (`0x0801C744` compares the mode word at `0x08080500 + 4*mode` with the current switches and, only for the switches that changed, rewrites fixed positions of layers 0 / 1 with `0x0801C88C` and saves). Nothing is converted at run time.
+  - SW3: the Delete key (key number 0x20). ON sets the base layer to the ROM's Fn-layer value (BS in HHK / Win), OFF returns it to the ROM's base-layer value. It has no effect in the Mac mode (BS either way).
+  - SW5: swaps key numbers 1↔2 and 4↔5 (the left and right Alt and ◇) on both layers.
+  - SW4: ON makes the left ◇ (key number 4) `0x02` (Fn) on both layers. With SW5 also ON, key number 4 is left Alt and key number 5 (the left Alt key) is `0x02`.
+  - Only the positions of a changed switch are rewritten, so keys assigned to other positions remain.
+- The default tables of each mode (ROM): HHK `0x0801DF78` / `0x0801DFF8`, Mac `0x0801E178` / `0x0801E1F8`, Win `0x0801E078` / `0x0801E0F8` (base / Fn).
+- The Bluetooth and mode key operations (Fn+Q, Fn+Ctrl+1–4 and so on) are not in the tables; they are written directly in `0x08014764`.
+- Check: the ROM default tables with this rewriting applied matched the two dumps of a real unit (the default layout, and a layout with two keys changed) byte for byte. The conversion by `tools/stock_keymap.py` also matched the actual layout.
+- Unresolved: the DIP rewriting on the bootloader side (`0x080047A0`; it runs when the magic is invalid, that is, on every return from QMK) was not traced. The meaning of modes 0 / 1, the purpose of the mode remap by `0x08081360`, the answers after the first packet of 0x87, and the external pull-ups of the DIP pins (inferred) are also unconfirmed.
+
 ## 5. Classic vs Hybrid comparison [high confidence]
 
 The application areas of the HHKB Professional Classic stock firmware (`HHKB410_FW_A429.hfb`) and the Hybrid stock firmware were compared.

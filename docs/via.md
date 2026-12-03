@@ -63,6 +63,25 @@ VIA の **Custom** タブに、このキーボード専用のキーが表示さ�
 
 `HHKB_JIS_US_TOGGLE=no` でビルドした場合、`JIS_TOG` は何もしないキーになります。
 
+### 純正ファームのキーマップを取り込む
+
+純正ファームのキーマップ（PFU のキーマップ変更ツールで変えた内容を含む）は EEPROM に残っていて、QMK が動いている間も消えません。`tools/stock_keymap.py` は、EEPROM のダンプからそれを読み取り、VIA で読み込めるファイルにします。キーボードには何も送りません。
+
+```sh
+./tools/build.sh via -e HHKB_MEM_READ=yes                 # 読み出しコマンド付きでビルドして書き込む（build.md）
+python3 tools/read_mem.py eeprom local/eeprom.bin         # EEPROM を読み出す（読み取り専用）
+python3 tools/stock_keymap.py local/eeprom.bin --mode mac --show
+python3 tools/stock_keymap.py local/eeprom.bin --mode mac -o local/stock_keymap.via.json
+```
+
+- `--mode` は純正で使っていたモードです。DIP SW1 / SW2 が OFF / OFF または ON / ON なら `hhk`、ON / OFF なら `win`、OFF / ON なら `mac`。
+- できたファイルは、VIA の **CONFIGURE** タブの **SAVE + LOAD** で **Load** から読み込みます。
+- 純正の表には DIP SW3〜SW5 の効果がすでに入っています（純正は切り替え時にキーを書き換える方式）。
+- 取り込めないもの：修飾キーとの組み合わせ（純正の表 B。QMK が同じ領域を設定の保存に使うので、QMK で取ったダンプには残っていない）、Bluetooth のキー操作（表には無く、QMK 側の実装が働く）。
+- HHK モードの ◇ キーは、純正と同じ `KC_INT5` / `KC_INT4` として取り込まれます。
+- EEPROM のダンプには個体ごとのデータが含まれます。`local/` に置き、コミットや配布をしないでください。
+- 表の形式は [reverse-engineering/stm32-analysis.md](reverse-engineering/stm32-analysis.md) の 4-4。実機 1 台（Mac モード、既定の配置と 2 キーを変更した配置）のダンプで、変換結果が実際の配置と一致することを確認しています。
+
 ## 4. HHKB メニュー（キーボード固有の設定）
 
 VIA の設定画面に **HHKB** メニューが追加され、左側の一覧に次の項目が並びます。

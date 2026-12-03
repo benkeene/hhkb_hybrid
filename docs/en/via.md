@@ -65,6 +65,25 @@ The values of the custom keys (in order from `QK_KB_0`) are saved in the EEPROM 
 
 When built with `HHKB_JIS_US_TOGGLE=no`, `JIS_TOG` becomes a key that does nothing.
 
+### Importing the keymap of the stock firmware
+
+The keymap of the stock firmware (including what you changed with PFU's Keymap Tool) stays in the EEPROM, and it is not erased while QMK runs. `tools/stock_keymap.py` reads it from an EEPROM dump and turns it into a file that VIA can load. It sends nothing to the keyboard.
+
+```sh
+./tools/build.sh via -e HHKB_MEM_READ=yes                 # build with the read-out command and flash it (build.md)
+python3 tools/read_mem.py eeprom local/eeprom.bin         # read out the EEPROM (read only)
+python3 tools/stock_keymap.py local/eeprom.bin --mode mac --show
+python3 tools/stock_keymap.py local/eeprom.bin --mode mac -o local/stock_keymap.via.json
+```
+
+- `--mode` is the mode you used with the stock firmware. With DIP SW1 / SW2 at OFF / OFF or ON / ON it is `hhk`, at ON / OFF it is `win`, and at OFF / ON it is `mac`.
+- Load the resulting file with **Load** under **SAVE + LOAD** on VIA's **CONFIGURE** tab.
+- The stock table already includes the effects of DIP SW3–SW5 (the stock firmware rewrites the keys when a switch is changed).
+- What cannot be imported: combinations with modifier keys (the stock table B; QMK uses the same area to store its settings, so a dump taken on QMK no longer holds them), and the Bluetooth key operations (they are not in the table; the QMK implementation handles them).
+- The ◇ keys of the HHK mode are imported as `KC_INT5` / `KC_INT4`, the same as the stock firmware sends.
+- An EEPROM dump contains data specific to the unit. Keep it in `local/`, and do not commit or distribute it.
+- The format of the table is in 4-4 of [reverse-engineering/stm32-analysis.md](reverse-engineering/stm32-analysis.md). With dumps from one unit (Mac mode; the default layout, and a layout with two keys changed), the converted result was confirmed to match the actual layout.
+
 ## 4. HHKB menu (keyboard-specific settings)
 
 An **HHKB** menu is added to the VIA settings screen, and the following items are listed on the left.
