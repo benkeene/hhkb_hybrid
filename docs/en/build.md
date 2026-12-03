@@ -33,6 +33,7 @@ Next: convert to an HFB and flash (see docs/quickstart.md):
 | `-e HHKB_JIS_US_TOGGLE=no` | Remove the JIS/US correction feature from the build ([jis-us-toggle.md](jis-us-toggle.md)) |
 | `-e HHKB_LOW_POWER=no` | Remove the low-power operation on battery power (4 MHz operation, thinned-out scanning, stopping USB and the ADC. [usage.md](usage.md#low-power-operation-on-battery-power)) from the build. This is for comparing against operation without the power-saving operation when a problem appears with the power-saving operation |
 | `-e HHKB_DIAG_TEST=yes` | For testing the fail-safe. Ctrl+Alt+Shift+F11 stops the main loop (watchdog reset), and Ctrl+Alt+Shift+F12 triggers a HardFault ([troubleshooting.md](troubleshooting.md#finding-out-why-the-keyboard-stopped-responding-diagnostic-record)). Do not add it to firmware for everyday use |
+| `-e HHKB_MEM_READ=yes` | For development. Adds a read-only Raw HID command (`AA AA C1`) so that `python3 tools/read_mem.py <eeprom\|bootloader\|option-bytes> local/<file>` can read out the data EEPROM, the PFU bootloader and the option bytes. Nothing is written to the keyboard. The files contain this unit's calibration values, the Bluetooth connection records and a PFU-made program, so keep them in `local/` and do not commit or distribute them. Run `check_eeprom_refs.py` with `--mem-read` for this build (it allows the base of the read, `0x08080000`) |
 
 ## Artifacts
 

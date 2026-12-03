@@ -35,6 +35,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="List EEPROM addresses referenced by a QMK .bin.")
     parser.add_argument("bin", type=Path)
     parser.add_argument("--load-address", type=lambda s: int(s, 0), default=0x08010000)
+    parser.add_argument("--mem-read", action="store_true", help="the build has HHKB_MEM_READ=yes: allow the EEPROM base used by its read-only dump")
     args = parser.parse_args()
 
     data = args.bin.read_bytes()
@@ -48,6 +49,8 @@ def main() -> int:
     for value in sorted(refs):
         if value in ALLOWED:
             note = ALLOWED[value]
+        elif args.mem_read and value == EEPROM_START:
+            note = "EEPROM base (HHKB_MEM_READ read-only dump)"
         elif VIA_WINDOW[0] <= value <= VIA_WINDOW[1]:
             note = "VIA EEPROM window"
         else:

@@ -31,6 +31,7 @@ Next: convert to an HFB and flash (see docs/quickstart.md):
 | `-e HHKB_JIS_US_TOGGLE=no` | JIS/US 補正の機能をビルドから外す（[jis-us-toggle.md](jis-us-toggle.md)） |
 | `-e HHKB_LOW_POWER=no` | 電池駆動時の省電力動作（4 MHz 動作、走査の間引き、USB と ADC の停止。[usage.md](usage.md#電池駆動時の省電力動作)）をビルドから外す。省電力動作で問題が出たときに、省電力動作の無い動作と比べるためのもの |
 | `-e HHKB_DIAG_TEST=yes` | フェイルセーフの試験用。Ctrl+Alt+Shift+F11 でメインループを止め（ウォッチドッグのリセット）、Ctrl+Alt+Shift+F12 で HardFault を起こす（[troubleshooting.md](troubleshooting.md#反応しなくなった原因を調べる診断記録)）。普段使いのファームには付けない |
+| `-e HHKB_MEM_READ=yes` | 開発用。Raw HID の読み取り専用コマンド（`AA AA C1`）を追加し、`python3 tools/read_mem.py <eeprom\|bootloader\|option-bytes> local/<ファイル>` でデータ EEPROM、PFU のブートローダー、オプションバイトを読み出せるようにする。キーボードには何も書き込まない。読み出したファイルには個体ごとの校正値、Bluetooth の接続先の記録、PFU 製のプログラムが含まれるので、`local/` に置き、コミットや配布をしない。このビルドの `check_eeprom_refs.py` には `--mem-read` を付ける（読み出しの基点 `0x08080000` を許可する） |
 
 ## 成果物
 

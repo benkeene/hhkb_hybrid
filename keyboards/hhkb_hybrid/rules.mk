@@ -45,3 +45,11 @@ HHKB_JIS_US_TOGGLE ?= yes
 ifeq ($(strip $(HHKB_JIS_US_TOGGLE)), yes)
     OPT_DEFS += -DHHKB_JIS_US_TOGGLE
 endif
+
+# Development: read-only memory read over Raw HID (data EEPROM, PFU bootloader,
+# option bytes) for tools/read_mem.py. Off by default.
+# Enable with: ./tools/build.sh <keymap> -e HHKB_MEM_READ=yes
+HHKB_MEM_READ ?= no
+ifeq ($(strip $(HHKB_MEM_READ)), yes)
+    OPT_DEFS += -DHHKB_MEM_READ
+endif

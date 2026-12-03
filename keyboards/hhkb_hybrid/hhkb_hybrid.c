@@ -1091,6 +1091,41 @@ static void diag_read(uint8_t offset, uint8_t *response) {
     }
 }
 
+#ifdef HHKB_MEM_READ
+/* AA AA C1 <region> 00 <offset lo> <offset hi>: read memory (development builds,
+   -e HHKB_MEM_READ=yes; tools/read_mem.py). Region 0: data EEPROM, 1: PFU
+   bootloader, 2: option bytes. Answer: 55 55 C1 00 <count> <offset lo>
+   <offset hi> then <count> bytes (count 0 at the end of the region); status 01
+   for an unknown region. Read only: nothing is written anywhere. */
+#define FWUP_MEM_READ 0xC1
+#define MEM_CHUNK     24
+
+static void mem_read(const uint8_t *data, uint8_t *response) {
+    static const struct {
+        uint32_t base;
+        uint32_t size;
+    } regions[] = {
+        {0x08080000U, 0x1800U},  /* data EEPROM */
+        {0x08000000U, 0x10000U}, /* PFU bootloader */
+        {0x1FF80000U, 0x20U},    /* option bytes */
+    };
+    if (data[3] >= ARRAY_SIZE(regions)) {
+        return; /* status stays 01 */
+    }
+    uint32_t offset = data[5] | ((uint32_t)data[6] << 8);
+    uint32_t size   = regions[data[3]].size;
+    uint8_t  count  = 0;
+    while (count < MEM_CHUNK && offset + count < size) {
+        response[7 + count] = *(const volatile uint8_t *)(regions[data[3]].base + offset + count);
+        count++;
+    }
+    response[3] = 0x00;
+    response[4] = count;
+    response[5] = data[5];
+    response[6] = data[6];
+}
+#endif
+
 static bool fwup_command(uint8_t *data, uint8_t length) {
     if (length < 5 || data[0] != FWUP_REQ_MAGIC || data[1] != FWUP_REQ_MAGIC) {
         return false;
@@ -1101,6 +1136,13 @@ static bool fwup_command(uint8_t *data, uint8_t length) {
         raw_hid_send(response, sizeof(response));
         return true;
     }
+#ifdef HHKB_MEM_READ
+    if (data[2] == FWUP_MEM_READ && data[4] == 0 && length >= 7) {
+        mem_read(data, response);
+        raw_hid_send(response, sizeof(response));
+        return true;
+    }
+#endif
     bool    enter      = data[2] == FWUP_MODE_CHANGE && data[3] == 0 && data[4] == 0;
     bool    revert     = false;
 #ifdef VIA_ENABLE
