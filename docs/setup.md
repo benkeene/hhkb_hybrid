@@ -1,6 +1,6 @@
 # Setup
 
-> English translation of [../setup.md](../setup.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/setup.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 This is the preparation you do once before building and flashing. When you are done, go on to [quickstart.md](quickstart.md).
 

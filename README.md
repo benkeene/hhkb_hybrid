@@ -1,6 +1,8 @@
 # HHKB Professional HYBRID — QMK Firmware
 
-> English translation of [README.md](README.md). If the two differ, the Japanese version is authoritative.
+[![日本語のドキュメントはこちら](docs/assets/ja-banner.svg)](docs/ja/README.md)
+
+> English | [日本語](docs/ja/README.md) — the Japanese pages under `docs/ja/` are a translation of this README and of `docs/`. If the two differ, the English version is authoritative.
 
 This project **replaces** the stock firmware of the HHKB Professional HYBRID (US layout, `PD-KB800` series, USB `04fe:0021`) **with QMK**. It runs QMK by rewriting, over HID, only the same range that a stock update rewrites (the 64 KiB STM32 application area), and it is built on the premise that you can go back to the stock firmware **without disassembly**.  
 The goal is that anyone can reproduce the identical firmware from this one repository (QMK itself is pinned to a specific commit).  
@@ -14,29 +16,29 @@ The goal is that anyone can reproduce the identical firmware from this one repos
 
 ## Introduction
 
-**If this is your first time, start with [docs/en/quickstart.md](docs/en/quickstart.md).** It lays out the commands and the expected output in this order: setup → build → convert → check the state → flash → verify.
+**If this is your first time, start with [docs/quickstart.md](docs/quickstart.md).** It lays out the commands and the expected output in this order: setup → build → convert → check the state → flash → verify.
 
-- Supported model: the **US layout** HHKB Professional HYBRID (USB ID `04fe:0021`). This is the only model verified on hardware. The JIS layout, Classic, Studio and others are not supported ([docs/en/device-state.md](docs/en/device-state.md#checking-the-supported-model)).
-- Flashing works on **Linux** (it uses `/dev/hidraw*`; verified on hardware) and on **macOS** (it uses libhidapi; stock to stock, stock to QMK and QMK to stock are verified on hardware with one Apple silicon Mac, and QMK cannot be written until the restore rehearsal is done. [docs/en/flashing.md](docs/en/flashing.md#flashing-from-macos-safety-checks-and-the-restore-rehearsal)). The build uses Docker.
+- Supported model: the **US layout** HHKB Professional HYBRID (USB ID `04fe:0021`). This is the only model verified on hardware. The JIS layout, Classic, Studio and others are not supported ([docs/device-state.md](docs/device-state.md#checking-the-supported-model)).
+- Flashing works on **Linux** (it uses `/dev/hidraw*`; verified on hardware) and on **macOS** (it uses libhidapi; stock to stock, stock to QMK and QMK to stock are verified on hardware with one Apple silicon Mac, and QMK cannot be written until the restore rehearsal is done. [docs/flashing.md](docs/flashing.md#flashing-from-macos-safety-checks-and-the-restore-rehearsal)). The build uses Docker.
 - You need to obtain the stock firmware HFB (officially distributed by PFU) yourself.
 
 ## Documentation
 
 | Purpose | Document |
 |---|---|
-| The overall flow | [docs/en/quickstart.md](docs/en/quickstart.md) |
-| Setup (Docker, udev rules, obtaining and verifying the stock HFB) | [docs/en/setup.md](docs/en/setup.md) |
-| How to tell the keyboard's state, how to choose the flash target, supported models | [docs/en/device-state.md](docs/en/device-state.md) |
-| Building | [docs/en/build.md](docs/en/build.md) |
-| Flashing (`flash.py` options) | [docs/en/flashing.md](docs/en/flashing.md) |
-| Key operations, Bluetooth, power, LEDs | [docs/en/usage.md](docs/en/usage.md) |
-| VIA | [docs/en/via.md](docs/en/via.md) |
-| Typing what the US legends say in a JIS environment | [docs/en/jis-us-toggle.md](docs/en/jis-us-toggle.md) |
-| Restoring the stock firmware | [docs/en/restore-stock.md](docs/en/restore-stock.md) |
-| When you are in trouble | [docs/en/troubleshooting.md](docs/en/troubleshooting.md) |
-| Recovery via DFU (a last resort that requires disassembly) | [docs/en/recovery.md](docs/en/recovery.md) |
-| Hardware and EEPROM | [docs/en/hardware.md](docs/en/hardware.md) |
-| Reverse-engineering notes | [docs/en/reverse-engineering/](docs/en/reverse-engineering/README.md) |
+| The overall flow | [docs/quickstart.md](docs/quickstart.md) |
+| Setup (Docker, udev rules, obtaining and verifying the stock HFB) | [docs/setup.md](docs/setup.md) |
+| How to tell the keyboard's state, how to choose the flash target, supported models | [docs/device-state.md](docs/device-state.md) |
+| Building | [docs/build.md](docs/build.md) |
+| Flashing (`flash.py` options) | [docs/flashing.md](docs/flashing.md) |
+| Key operations, Bluetooth, power, LEDs | [docs/usage.md](docs/usage.md) |
+| VIA | [docs/via.md](docs/via.md) |
+| Typing what the US legends say in a JIS environment | [docs/jis-us-toggle.md](docs/jis-us-toggle.md) |
+| Restoring the stock firmware | [docs/restore-stock.md](docs/restore-stock.md) |
+| When you are in trouble | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| Recovery via DFU (a last resort that requires disassembly) | [docs/recovery.md](docs/recovery.md) |
+| Hardware and EEPROM | [docs/hardware.md](docs/hardware.md) |
+| Reverse-engineering notes | [docs/reverse-engineering/](docs/reverse-engineering/README.md) |
 | Operating rules for AI agents | [AGENTS.md](AGENTS.md) |
 
 ## Current status (verified working)
@@ -45,14 +47,14 @@ The goal is that anyone can reproduce the identical firmware from this one repos
 - ✅ Typing, slot switching and pairing over Bluetooth (via the nRF52832)
 - ✅ Media keys (volume etc., BLE consumer)
 - ✅ Power button (long press turns it OFF) and auto-sleep on inactivity (STOP mode, disabled with DIP SW6)
-- ⚠️ Low-power operation on battery power (4 MHz operation, thinned-out scanning and Sleep, stopping USB and the readout circuit. Enabled by default; `-e HHKB_LOW_POWER=no` returns to the previous behavior). On battery power, key input, Bluetooth connection and switching, power-button long-press OFF and power-on, and unplugging and replugging USB are verified on hardware. Auto-sleep, the power-button short press, the battery level display and VIA are unverified. How much battery life improves has not been measured — [docs/en/usage.md](docs/en/usage.md#low-power-operation-on-battery-power)
+- ⚠️ Low-power operation on battery power (4 MHz operation, thinned-out scanning and Sleep, stopping USB and the readout circuit. Enabled by default; `-e HHKB_LOW_POWER=no` returns to the previous behavior). On battery power, key input, Bluetooth connection and switching, power-button long-press OFF and power-on, and unplugging and replugging USB are verified on hardware. Auto-sleep, the power-button short press, the battery level display and VIA are unverified. How much battery life improves has not been measured — [docs/usage.md](docs/usage.md#low-power-operation-on-battery-power)
 - ✅ Indicator LEDs (connection state, power). A low battery level is not shown on the LEDs; it is reported to the Bluetooth host (see "Battery level" below)
-- ✅ Reconnects to the last used BT slot at power ON (gives up after about 60 seconds if it is not found. See [docs/en/usage.md](docs/en/usage.md) for details)
+- ✅ Reconnects to the last used BT slot at power ON (gives up after about 60 seconds if it is not found. See [docs/usage.md](docs/usage.md) for details)
 - ✅ bootmagic (connect while holding Esc → enters the stock update mode, from which the stock firmware can be restored). It is disabled on battery power (enabled only while on USB power), and both are verified on hardware
-- ✅ Automatic recovery from hangs and faults, and a diagnostic record: on a watchdog reset or a CPU fault QMK starts again, and it enters the update mode only when this happens 3 times in a row. The circumstances can be read out with `tools/read_diag.py`. Verified on hardware on both USB power and battery power (test build `HHKB_DIAG_TEST=yes`) — [docs/en/troubleshooting.md](docs/en/troubleshooting.md#finding-out-why-the-keyboard-stopped-responding-diagnostic-record)
-- ⚠️ Battery level: 4 steps like the stock firmware (100/15/5/0 %). See [docs/en/reverse-engineering/power-management.md](docs/en/reverse-engineering/power-management.md) for details and the verification status
-- ✅ A toggle for typing what the US legends say in a JIS environment (`Ctrl+Alt+Shift+J`; in the VIA version it can also be assigned to any key). It can be enabled/disabled with a build option (enabled by default) — [docs/en/jis-us-toggle.md](docs/en/jis-us-toggle.md)
-- ✅ VIA support (`via` keymap): change the keymap, macros, the auto-sleep time and so on in VIA, saved to the EEPROM — [docs/en/via.md](docs/en/via.md)
+- ✅ Automatic recovery from hangs and faults, and a diagnostic record: on a watchdog reset or a CPU fault QMK starts again, and it enters the update mode only when this happens 3 times in a row. The circumstances can be read out with `tools/read_diag.py`. Verified on hardware on both USB power and battery power (test build `HHKB_DIAG_TEST=yes`) — [docs/troubleshooting.md](docs/troubleshooting.md#finding-out-why-the-keyboard-stopped-responding-diagnostic-record)
+- ⚠️ Battery level: 4 steps like the stock firmware (100/15/5/0 %). See [docs/reverse-engineering/power-management.md](docs/reverse-engineering/power-management.md) for details and the verification status
+- ✅ A toggle for typing what the US legends say in a JIS environment (`Ctrl+Alt+Shift+J`; in the VIA version it can also be assigned to any key). It can be enabled/disabled with a build option (enabled by default) — [docs/jis-us-toggle.md](docs/jis-us-toggle.md)
+- ✅ VIA support (`via` keymap): change the keymap, macros, the auto-sleep time and so on in VIA, saved to the EEPROM — [docs/via.md](docs/via.md)
 
 Not supported: Vial, and flashing through the official macOS/Windows Keymap Tool.
 
@@ -61,7 +63,7 @@ Not supported: Vial, and flashing through the official macOS/Windows Keymap Tool
 - Only the STM32 application area `0x08010000–0x0801FFFF` (64 KiB) and the EEPROM addresses that a stock update touches are written. The PFU bootloader (`0x08000000–0x0800FFFF`) is not modified.
 - Flashing uses the same **HID update path (E0/E1/E2/E3)** as a stock update. The boot check, including the CRC, is also updated just as the stock update does, so the keyboard boots straight away after flashing.
 - **Restoring the stock firmware requires no disassembly**: you can flash the stock HFB with `tools/flash.py`, or enter the bootloader's update mode with bootmagic (connect while holding Esc) and flash it back (verified on hardware). Because the VIA version saves its settings in the stock keymap area, either path erases that area before going back.
-- DFU (shorting R6/R85 on the board) requires physical disassembly, so it is limited to isolating problems and to a last resort ([docs/en/recovery.md](docs/en/recovery.md)).
+- DFU (shorting R6/R85 on the board) requires physical disassembly, so it is limited to isolating problems and to a last resort ([docs/recovery.md](docs/recovery.md)).
 
 ### Bluetooth reuses the stock nRF firmware
 
@@ -70,7 +72,7 @@ Only the STM32 application side is converted to QMK. **The Bluetooth side is not
 - The HFB is generated by "replacing only the STM32 application area of the stock HFB with QMK, and leaving the nRF (Bluetooth) firmware image in the second half and the container (header and footer) as they are in the stock file" (`tools/qmk_to_hfb.py`). QMK on the STM32 side merely talks to this stock nRF firmware over SPI (`keyboards/hhkb_hybrid/nrf_spi.c`).
 - Therefore **the generated `.hfb` contains a PFU-made proprietary binary (the nRF firmware) and cannot be redistributed**. Each user needs to prepare the stock `HHKB800_FW_A048.hfb` themselves and use it as the template for the conversion (this is why this repository does not distribute HFBs).
 
-The detailed evidence from the analysis is collected in [docs/en/reverse-engineering/](docs/en/reverse-engineering/).
+The detailed evidence from the analysis is collected in [docs/reverse-engineering/](docs/reverse-engineering/).
 
 ## Directory layout
 
@@ -90,12 +92,12 @@ The detailed evidence from the analysis is collected in [docs/en/reverse-enginee
 │   ├── hfb_crc.py               Compute the HFB CRC
 │   ├── gen_via_json.py          Generate the VIA definition JSON
 │   └── check_eeprom_refs.py     Check the EEPROM addresses the firmware references
-└── docs/                        Procedures and reverse-engineering notes
+└── docs/                        Procedures and reverse-engineering notes (docs/ja/ is the Japanese translation)
 ```
 
 ## Building
 
-Prerequisites: `git`, and `docker` that runs without `sudo` ([docs/en/setup.md](docs/en/setup.md)).
+Prerequisites: `git`, and `docker` that runs without `sudo` ([docs/setup.md](docs/setup.md)).
 
 ```sh
 git clone <URL of this repository>
@@ -105,11 +107,11 @@ git submodule update --init qmk_firmware      # QMK itself (pinned commit)
 ./tools/build.sh via                          # VIA version → qmk_firmware/.build/hhkb_hybrid_via.bin
 ```
 
-Fetching `qmk_firmware` itself is mandatory (if it has not been fetched, `build.sh` shows the command to fetch it and exits). Once it is there, `build.sh` automatically fetches the lower-level QMK submodules needed for the build (chibios / chibios-contrib / lufa / printf). `build.sh` deletes `.build` every time it runs, so do the conversion on the keymap you built immediately before. See [docs/en/build.md](docs/en/build.md) for details.
+Fetching `qmk_firmware` itself is mandatory (if it has not been fetched, `build.sh` shows the command to fetch it and exits). Once it is there, `build.sh` automatically fetches the lower-level QMK submodules needed for the build (chibios / chibios-contrib / lufa / printf). `build.sh` deletes `.build` every time it runs, so do the conversion on the keymap you built immediately before. See [docs/build.md](docs/build.md) for details.
 
 ## Flashing
 
-Beforehand, set up the udev rule, place the stock HFB (`https://origin.pfultd.com/downloads/hhkb/HHKB800_FW_A048.hfb`) at `local/HHKB800_FW_A048.hfb` and check its sha256 ([docs/en/setup.md](docs/en/setup.md)).
+Beforehand, set up the udev rule, place the stock HFB (`https://origin.pfultd.com/downloads/hhkb/HHKB800_FW_A048.hfb`) at `local/HHKB800_FW_A048.hfb` and check its sha256 ([docs/setup.md](docs/setup.md)).
 
 ```sh
 # 1. Convert the QMK .bin to an HFB for the stock update (the stock HFB is used as the template)
@@ -122,17 +124,17 @@ python3 tools/flash.py --list
 python3 tools/flash.py --device /dev/hidrawN local/hhkb_hybrid_default.hfb
 ```
 
-To flash the VIA version (`./tools/build.sh via`), read `default` in the file names as `via` (`local/hhkb_hybrid_via.hfb`. The procedure is in [docs/en/via.md](docs/en/via.md)).
+To flash the VIA version (`./tools/build.sh via`), read `default` in the file names as `via` (`local/hhkb_hybrid_via.hfb`. The procedure is in [docs/via.md](docs/via.md)).
 
-If the keyboard is already in the update mode (it is shown as `HHKB-Hybrid` and keys do nothing), add `--resume`. Close the VIA page while flashing. How to tell the states apart is in [docs/en/device-state.md](docs/en/device-state.md); what to do when it stops partway is in [docs/en/troubleshooting.md](docs/en/troubleshooting.md).
+If the keyboard is already in the update mode (it is shown as `HHKB-Hybrid` and keys do nothing), add `--resume`. Close the VIA page while flashing. How to tell the states apart is in [docs/device-state.md](docs/device-state.md); what to do when it stops partway is in [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## VIA
 
-Flash the `via` keymap and load `via/hhkb_hybrid.en.json` into VIA, and you can change the keymap, macros and the keyboard-specific settings (JIS/US correction, auto-sleep time, stock-compatible Bluetooth key operations) in VIA. The procedure and the limitations are in [docs/en/via.md](docs/en/via.md).
+Flash the `via` keymap and load `via/hhkb_hybrid.en.json` into VIA, and you can change the keymap, macros and the keyboard-specific settings (JIS/US correction, auto-sleep time, stock-compatible Bluetooth key operations) in VIA. The procedure and the limitations are in [docs/via.md](docs/via.md).
 
 ## Restoring the stock firmware (no disassembly)
 
-Either flash the stock HFB (`HHKB800_FW_A048.hfb`) with `tools/flash.py` to the running QMK, or connect USB while holding Esc (bootmagic) to enter the update mode and then flash it back. With the VIA version, **avoid entering the update mode with the `QK_BOOT` key and then going back to stock** (the settings area is left behind and the stock firmware's key input breaks). The procedure is in [docs/en/restore-stock.md](docs/en/restore-stock.md).
+Either flash the stock HFB (`HHKB800_FW_A048.hfb`) with `tools/flash.py` to the running QMK, or connect USB while holding Esc (bootmagic) to enter the update mode and then flash it back. With the VIA version, **avoid entering the update mode with the `QK_BOOT` key and then going back to stock** (the settings area is left behind and the stock firmware's key input breaks). The procedure is in [docs/restore-stock.md](docs/restore-stock.md).
 
 ## When the keyboard stops responding or restarts (keep the diagnostic record)
 
@@ -142,7 +144,7 @@ QMK keeps things such as watchdog resets, CPU faults and the reason for booting 
 2. As it is, connect it by USB to a PC that has this repository's environment.
 3. Check the state (`python3 tools/flash.py --list`).
    - If it is `HHKB Hybrid QMK`, read the record out as is.
-   - If keys do nothing (update mode), or it works as a US layout but JIS/US correction and VIA are unavailable (the bootloader's built-in keyboard), flash QMK again first. Decide whether to use `--resume` according to [docs/en/device-state.md](docs/en/device-state.md). The record survives the flashing.
+   - If keys do nothing (update mode), or it works as a US layout but JIS/US correction and VIA are unavailable (the bootloader's built-in keyboard), flash QMK again first. Decide whether to use `--resume` according to [docs/device-state.md](docs/device-state.md). The record survives the flashing.
 4. Read the record out (this only reads; it does not write to the keyboard).
 
    ```sh
@@ -154,11 +156,11 @@ QMK keeps things such as watchdog resets, CPU faults and the reason for booting 
 - **Details are kept only for the most recent event.** The counts accumulate, but things such as where it stopped are overwritten by the next anomaly, so read the record out as soon as you can after it happens.
 - **Note down the circumstances when it happened.** The approximate time, what you were doing (typing or leaving it idle), how long the keys were stopped, and whether Bluetooth disconnected. These are clues for matching against the record.
 - In the current version, a hang recovers in 7–11 seconds and a fault in 1–2 seconds, still in QMK, and if it is only a restart, Bluetooth just drops for a few seconds and reconnects. Even for something as minor as "it froze for a moment" or "Bluetooth dropped", the record is there.
-- How to read the output is in [docs/en/troubleshooting.md](docs/en/troubleshooting.md#finding-out-why-the-keyboard-stopped-responding-diagnostic-record).
+- How to read the output is in [docs/troubleshooting.md](docs/troubleshooting.md#finding-out-why-the-keyboard-stopped-responding-diagnostic-record).
 
 ## Reproducibility
 
-QMK itself is pinned to a commit as a submodule (tag `0.34.4`), and the Docker image used for the build is also pinned by digest. The same commit should yield the same binary. Compare using the sha256 of the `.bin` that `build.sh` prints ([docs/en/build.md](docs/en/build.md#reproducibility)).
+QMK itself is pinned to a commit as a submodule (tag `0.34.4`), and the Docker image used for the build is also pinned by digest. The same commit should yield the same binary. Compare using the sha256 of the `.bin` that `build.sh` prints ([docs/build.md](docs/build.md#reproducibility)).
 
 ## License
 

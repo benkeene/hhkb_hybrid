@@ -1,6 +1,6 @@
 # Troubleshooting
 
-> English translation of [../troubleshooting.md](../troubleshooting.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/troubleshooting.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 ## Check these first
 

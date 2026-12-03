@@ -1,6 +1,6 @@
 # Usage (key operations, Bluetooth and power with the QMK firmware)
 
-> English translation of [../usage.md](../usage.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/usage.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 This describes how to operate the keyboard after flashing the QMK from this repository. It reproduces the operation of the stock firmware as closely as possible. For what you can change with the VIA-enabled build, see [via.md](via.md).
 

@@ -1,6 +1,6 @@
 # Analysis of the LED indication patterns of the stock firmware
 
-> English translation of [../../reverse-engineering/led-indication.md](../../reverse-engineering/led-indication.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](../ja/reverse-engineering/led-indication.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 - Created: 2026-09-13
 - Target: stock A0.48 STM32 application. Static analysis only. Intermediate artifacts: `build/b4/led/`

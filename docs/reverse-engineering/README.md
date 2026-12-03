@@ -1,6 +1,6 @@
 # About the reverse-engineering notes
 
-> English translation of [../../reverse-engineering/README.md](../../reverse-engineering/README.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](../ja/reverse-engineering/README.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 This folder contains the reverse-engineering notes on the stock firmware and the PCB. They are kept as the basis for the port.
 

@@ -1,6 +1,6 @@
 # Analysis of the STM32 ⇔ nRF52832 communication protocol (Bluetooth)
 
-> English translation of [../../reverse-engineering/bluetooth-protocol.md](../../reverse-engineering/bluetooth-protocol.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](../ja/reverse-engineering/bluetooth-protocol.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 - Created: 2026-09-13 (static analysis)
 - Target: stock A0.48. The STM32 application (`hhkb_stock_128k.bin` from 0x08010000) and the nRF application inside the HFB (flash from 0x26000)

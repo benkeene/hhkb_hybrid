@@ -1,6 +1,6 @@
 # Quickstart (from build to flashing)
 
-> English translation of [../quickstart.md](../quickstart.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/quickstart.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 This is the overall flow for people flashing for the first time. See the linked documents for the details of each step.
 

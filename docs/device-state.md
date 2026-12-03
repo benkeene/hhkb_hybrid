@@ -1,6 +1,6 @@
 # Identifying the keyboard's state and choosing the flash target
 
-> English translation of [../device-state.md](../device-state.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/device-state.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 Before flashing, always check **which state the connected keyboard is in** and **which `/dev/hidraw*` to send to**. If you get these wrong, the flash fails or you flash a different unit.
 

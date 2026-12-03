@@ -1,6 +1,6 @@
 # Hardware overview
 
-> English translation of [../hardware.md](../hardware.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/hardware.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 Hardware information based on analysis of real hardware of the HHKB Professional HYBRID (US layout, `PD-KB800` series). For the detailed grounds of the port, see [reverse-engineering/](reverse-engineering).
 

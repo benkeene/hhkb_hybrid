@@ -1,6 +1,6 @@
 # HFB format and HID update protocol
 
-> English translation of [../../reverse-engineering/implementation.md](../../reverse-engineering/implementation.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](../ja/reverse-engineering/implementation.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 Analysis of the structure of the stock update file `.hfb` and of the HID update protocol (E0/E1/E2/E3) that flashes it. The implementation is in `tools/qmk_to_hfb.py` (conversion) and `tools/flash.py` (flashing). For the user-facing description of the flashing procedure see [../flashing.md](../flashing.md), and for the boot decision see [../hardware.md](../hardware.md).
 
@@ -14,7 +14,7 @@ Analysis of the structure of the stock update file `.hfb` and of the HID update 
 ```
 
 - `tools/qmk_to_hfb.py` loads the stock HFB as a template, replaces **only the STM32 application area** with the QMK binary (within 64 KiB, padded with `0xFF` at the end), and recalculates the two CRCs.
-- `[0x10004:]` (nRF firmware + footer) and the container format are left as in the stock file. Only the STM32 application side is turned into QMK; the Bluetooth side uses the stock nRF firmware as it is (see "Bluetooth reuses the stock nRF firmware" in [../../../README.en.md](../../../README.en.md)).
+- `[0x10004:]` (nRF firmware + footer) and the container format are left as in the stock file. Only the STM32 application side is turned into QMK; the Bluetooth side uses the stock nRF firmware as it is (see "Bluetooth reuses the stock nRF firmware" in [../../README.md](../../README.md)).
 
 ### The two CRCs
 

@@ -1,6 +1,6 @@
 # Flashing procedure (over HID)
 
-> English translation of [../flashing.md](../flashing.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/flashing.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 This flashes firmware to the STM32 application area over the same HID update path (E0/E1/E2/E3) as a stock update. **No disassembly is needed.** If this is your first time, follow the flow in [quickstart.md](quickstart.md).
 

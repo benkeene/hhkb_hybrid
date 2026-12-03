@@ -1,6 +1,6 @@
 # Build procedure
 
-> English translation of [../build.md](../build.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/build.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 Complete the preparation in [setup.md](setup.md) beforehand (git, Docker that runs without `sudo`, fetching the `qmk_firmware` submodule). You do not need to install an ARM toolchain on the host. The build is done entirely inside Docker.
 

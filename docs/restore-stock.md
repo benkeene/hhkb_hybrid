@@ -1,6 +1,6 @@
 # Restoring the stock firmware (no disassembly)
 
-> English translation of [../restore-stock.md](../restore-stock.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/restore-stock.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 You can go back from QMK to the stock firmware **without disassembly**. This procedure is verified on hardware.
 

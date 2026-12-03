@@ -1,6 +1,6 @@
 # Analysis of the power management of the stock firmware (power button, sleep)
 
-> English translation of [../../reverse-engineering/power-management.md](../../reverse-engineering/power-management.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](../ja/reverse-engineering/power-management.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 - Created: 2026-09-13 (static analysis)
 - Target: stock A0.48 STM32 application (`hhkb_stock_128k.bin` from 0x08010000). Static analysis only

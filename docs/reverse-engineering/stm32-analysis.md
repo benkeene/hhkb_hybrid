@@ -1,6 +1,6 @@
 # STM32-side reverse-engineering notes
 
-> English translation of [../../reverse-engineering/stm32-analysis.md](../../reverse-engineering/stm32-analysis.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](../ja/reverse-engineering/stm32-analysis.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 A record of the static analysis of the STM32 application part (`[4:4+0x10000]`, starting at flash `0x08010000`) of the HFB `HHKB800_FW_A048.hfb` (sha256=635b995e...) and
 of the bootloader area of the full dump from real hardware, `hhkb_stock_128k.bin`. The degree of confidence is stated for each item.

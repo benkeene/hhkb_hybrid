@@ -1,6 +1,6 @@
 # VIA support (editing the keymap in a GUI)
 
-> English translation of [../via.md](../via.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/via.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 When you flash QMK built with the `via` keymap, you can change the keymap, macros and keyboard-specific settings from [VIA](https://usevia.app) (a web app) without building. The changes are saved in the keyboard's built-in EEPROM and remain after unplugging and replugging, power OFF/ON, waking from sleep and flashing QMK again.
 

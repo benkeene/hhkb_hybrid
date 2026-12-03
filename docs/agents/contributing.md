@@ -26,8 +26,9 @@
 4. **One topic per commit.** Message style: `Area: what changed` (`Tools:`,
    `Docs:`, `Build:`, `VIA:`, `Firmware:`), with a body that says why and what
    was and was not verified on hardware.
-5. **Docs come with the change.** Japanese in `docs/` is authoritative;
-   `docs/en/` is the translation. Update both.
+5. **Docs come with the change.** English (`README.md`, `docs/`) is
+   authoritative; `docs/ja/` is the Japanese translation (`docs/ja/README.md`
+   for the README) and is kept in step. Update both in the same change.
 6. **State third-party origins** as described in [licensing.md](licensing.md).
 7. Do not change the `qmk_firmware` submodule commit or the build image digest
    without an instruction from the user.

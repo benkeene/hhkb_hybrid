@@ -1,8 +1,8 @@
 # Rules for firmware changes
 
-Background: [../en/hardware.md](../en/hardware.md),
-[../en/via.md](../en/via.md) ("Notes for maintainers and developers"),
-[../en/reverse-engineering/stm32-analysis.md](../en/reverse-engineering/stm32-analysis.md)
+Background: [../hardware.md](../hardware.md),
+[../via.md](../via.md) ("Notes for maintainers and developers"),
+[../reverse-engineering/stm32-analysis.md](../reverse-engineering/stm32-analysis.md)
 (section 4, the EEPROM map).
 
 ## EEPROM
@@ -19,7 +19,7 @@ Background: [../en/hardware.md](../en/hardware.md),
   path). A new region must be added to that clearing code in the same change.
 - Factory calibration (`0x08081000–0x080812FF`) is read only. Never write it.
 - No EEPROM writes during normal typing; write only on a setting change, and
-  only the words that changed (endurance: `docs/en/hardware.md`).
+  only the words that changed (endurance: `docs/hardware.md`).
 - After any EEPROM-related change run
   `python3 tools/check_eeprom_refs.py <bin>` and require `result: OK`. If the
   VIA storage layout moves, raise `HHKB_VIA_LAYOUT_VERSION`.

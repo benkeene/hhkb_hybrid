@@ -1,6 +1,6 @@
 # Typing as shown by the US legends in a JIS environment (JIS/US toggle)
 
-> English translation of [../jis-us-toggle.md](../jis-us-toggle.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/jis-us-toggle.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 A correction feature that lets you input symbols **as shown by the US legends** of the HHKB while the layout on the OS side stays set to **JIS (Japanese)**.
 

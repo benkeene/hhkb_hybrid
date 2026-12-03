@@ -1,6 +1,6 @@
 # AI エージェント向けの運用ルール
 
-このリポジトリで作業する AI エージェント（Claude Code など）が守るルールです。人間向けの手順は `README.md` と `docs/` にあります。**作業の前に `docs/quickstart.md` と、作業内容に応じた docs を読んでください。**
+このリポジトリで作業する AI エージェント（Claude Code など）が守るルールです。人間向けの手順は `README.md` と `docs/`（英語。日本語訳は `docs/ja/`）にあります。**作業の前に `docs/quickstart.md` と、作業内容に応じた docs を読んでください。**
 
 ## 必要なときだけ読む資料
 
@@ -27,7 +27,7 @@
 - `python3 tools/hid_clients.py`（macOS。キーボードを開いているソフトを I/O レジストリから調べるだけ。表示されたコマンドでソフトを止めるのはユーザーに依頼する）
 - `lsusb`、sysfs（`/sys/class/hidraw/*/device/uevent`、`report_descriptor` など）の閲覧
 - カーネルログの閲覧（`journalctl -k`）
-- `docs/via.md` の「動作中のファームを確認する（書き込みなし）」にある VIA の読み出しコマンド（`0x01` / `0x11` / `0x04` / `0x08` だけ）
+- `docs/via.md` の "Checking the running firmware (no writes)"（日本語訳は `docs/ja/via.md` の「動作中のファームを確認する（書き込みなし）」）にある VIA の読み出しコマンド（`0x01` / `0x11` / `0x04` / `0x08` だけ）
 
 ### 書き込み前の必須チェック
 
@@ -84,10 +84,11 @@ DFU モード（基板の R6/R85 ショート）は物理的な分解が必要�
 - EEPROM に関わる変更をしたら `python3 tools/check_eeprom_refs.py <bin>` で `result: OK` を確認する。
 - VIA 対応版で EEPROM の配置を変えたら（レイヤー数、`VIA_EEPROM_CUSTOM_CONFIG_SIZE` など）、`hhkb_hybrid.c` の `HHKB_VIA_LAYOUT_VERSION` を上げる。
 - VIA の独自キーコードは末尾に追加するだけにする（並べ替え・削除をしない）。VIA の定義を変えたら `python3 tools/gen_via_json.py` で再生成してコミットする。ドロップダウンの選択肢に値 0 を使わない。
-- 詳細は `docs/via.md` の「保守・開発者向けメモ」。
+- 詳細は `docs/via.md` の "Notes for maintainers and developers"（日本語訳は `docs/ja/via.md` の「保守・開発者向けメモ」）。
 
 ## ドキュメント
 
 - `README.md` と `docs/` は、それだけで初見の人が環境構築・ビルド・状態確認・書き込み・復旧をできるように書く。
+- 英語（`README.md` と `docs/`）を正とする。`docs/ja/` はその日本語訳（`docs/ja/README.md` が日本語の README）で、英語版を変更したら同じ変更で日本語訳も更新する。内容が食い違う場合は英語版に従う。
 - 作業計画や作業ログ（`PLAN.md` など）をリポジトリに残さない。残すべき情報は `README.md` や `docs/` に書く。
 - ユーザー名、ホームディレクトリのパス、デバイスのシリアル番号など、個人や特定の環境に固有の情報を書かない。

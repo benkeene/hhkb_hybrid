@@ -1,6 +1,6 @@
 # HHKB Professional HYBRID DFU Recovery Procedure
 
-> English translation of [../recovery.md](../recovery.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](ja/recovery.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 This document summarises the procedure by which an HHKB Professional HYBRID US layout unit, which could no longer be recognized over normal USB HID after a modified firmware was flashed, was recovered to the equivalent of stock A048 using STM32 DFU.
 

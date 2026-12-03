@@ -1,6 +1,6 @@
 # Analysis of the nRF firmware image built into the HHKB Hybrid
 
-> English translation of [../../reverse-engineering/nrf-image.md](../../reverse-engineering/nrf-image.md). If the two differ, the Japanese version is authoritative.
+> English | [日本語](../ja/reverse-engineering/nrf-image.md) — the Japanese page is a translation of this one. If the two differ, this English version is authoritative.
 
 This document records the analysis of the Bluetooth (nRF) firmware image contained in the latter half of `HHKB800_FW_A048.hfb`, the stock firmware of the HHKB Professional HYBRID US layout.
 
