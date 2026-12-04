@@ -1,6 +1,10 @@
 # HHKB Professional HYBRID — QMK Firmware
 
-[![日本語のドキュメントはこちら](docs/assets/ja-banner.svg)](docs/ja/README.md)
+<p>
+<a href="docs/ja/README.md"><img src="docs/assets/userbar-ja.png" width="350" height="19" alt="日本語のドキュメントはこちら (Docs in Japanese)"></a><br>
+<a href="docs/quickstart.md"><img src="docs/assets/userbar-quickstart.png" width="350" height="19" alt="Start here: quickstart"></a><br>
+<a href="docs/restore-stock.md"><img src="docs/assets/userbar-restore.png" width="350" height="19" alt="Restoring the stock firmware"></a>
+</p>
 
 > English | [日本語](docs/ja/README.md) — the Japanese pages under `docs/ja/` are a translation of this README and of `docs/`. If the two differ, the English version is authoritative.
 
@@ -93,6 +97,7 @@ The detailed evidence from the analysis is collected in [docs/reverse-engineerin
 │   ├── fix_hhkb_hfb_header64_crc.py  Fix the HFB header/CRC (used by qmk_to_hfb)
 │   ├── hfb_crc.py               Compute the HFB CRC
 │   ├── gen_via_json.py          Generate the VIA definition JSON
+│   ├── gen_userbars.py          Generate the userbar link images at the top of the READMEs (docs/assets/)
 │   └── check_eeprom_refs.py     Check the EEPROM addresses the firmware references
 └── docs/                        Procedures and reverse-engineering notes (docs/ja/ is the Japanese translation)
 ```

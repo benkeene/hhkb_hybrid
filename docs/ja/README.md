@@ -1,5 +1,11 @@
 # HHKB Professional HYBRID — QMK Firmware
 
+<p>
+<a href="../../README.md"><img src="../assets/userbar-en.png" width="350" height="19" alt="English documentation"></a><br>
+<a href="quickstart.md"><img src="../assets/userbar-quickstart-ja.png" width="350" height="19" alt="まずはこちら：クイックスタート"></a><br>
+<a href="restore-stock.md"><img src="../assets/userbar-restore-ja.png" width="350" height="19" alt="純正 FW への復帰"></a>
+</p>
+
 > [English](../../README.md) | 日本語 — この文書は英語版の日本語訳です。内容が異なる場合は、英語版を正とします。
 
 HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の純正ファームウェアを **QMK に置き換える**プロジェクトです。純正の更新と同じ範囲（STM32 アプリ領域 64 KiB）だけを HID 経由で書き換えて QMK を動かし、**分解せず**に純正へ戻せることを前提にしています。  
@@ -91,6 +97,7 @@ QMK 化しているのは STM32 アプリ側のみです。**Bluetooth 側は自
 │   ├── fix_hhkb_hfb_header64_crc.py  HFB ヘッダ/CRC 修正（qmk_to_hfb が使用）
 │   ├── hfb_crc.py               HFB の CRC 計算
 │   ├── gen_via_json.py          VIA 定義 JSON の生成
+│   ├── gen_userbars.py          README 冒頭のユーザーバー（リンク画像）の生成（docs/assets/）
 │   └── check_eeprom_refs.py     ファームが参照する EEPROM アドレスの検査
 └── docs/                        手順書と解析記録（英語。docs/ja/ がこの日本語訳）
 ```
